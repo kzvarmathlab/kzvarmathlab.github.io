@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HAYASTAN DASH - Armenian Rhythm Platformer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #06060e;
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        #game-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #11112b 0%, #05050c 100%);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* Neon Button Styling */
+        .neon-btn {
+            position: relative;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 100%);
+            border: 2px solid rgba(242, 168, 0, 0.7);
+            box-shadow: 0 0 15px rgba(242, 168, 0, 0.35), inset 0 0 10px rgba(242, 168, 0, 0.15);
+            backdrop-filter: blur(8px);
+            transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+            cursor: pointer;
+        }
+        .neon-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            border-color: #F2A800;
+            box-shadow: 0 0 25px rgba(242, 168, 0, 0.7), inset 0 0 15px rgba(242, 168, 0, 0.35);
+            background: linear-gradient(135deg, rgba(242, 168, 0, 0.25) 0%, rgba(242, 168, 0, 0.08) 100%);
+        }
+        .neon-btn:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        .neon-btn-pink {
+            border-color: rgba(217, 0, 18, 0.7);
+            box-shadow: 0 0 15px rgba(217, 0, 18, 0.35), inset 0 0 10px rgba(217, 0, 18, 0.15);
+        }
+        .neon-btn-pink:hover {
+            border-color: #D90012;
+            box-shadow: 0 0 25px rgba(217, 0, 18, 0.75), inset 0 0 15px rgba(217, 0, 18, 0.35);
+            background: linear-gradient(135deg, rgba(217, 0, 18, 0.28) 0%, rgba(217, 0, 18, 0.08) 100%);
+        }
+        .neon-btn-green {
+            border-color: rgba(0, 85, 212, 0.75);
+            box-shadow: 0 0 15px rgba(0, 85, 212, 0.35), inset 0 0 10px rgba(0, 85, 212, 0.18);
+        }
+        .neon-btn-green:hover {
+            border-color: #2b7fff;
+            box-shadow: 0 0 25px rgba(0, 85, 212, 0.75), inset 0 0 15px rgba(0, 85, 212, 0.35);
+            background: linear-gradient(135deg, rgba(0, 85, 212, 0.28) 0%, rgba(0, 85, 212, 0.1) 100%);
+        }
+        .neon-text-cyan {
+            text-shadow: 0 0 12px rgba(242, 168, 0, 0.85), 0 0 28px rgba(217, 0, 18, 0.55);
+        }
+        .neon-text-pink {
+            text-shadow: 0 0 10px rgba(217, 0, 18, 0.85), 0 0 25px rgba(242, 168, 0, 0.5);
+        }
+        .glass-panel {
+            background: rgba(18, 12, 28, 0.85);
+            border: 1px solid rgba(242, 168, 0, 0.28);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.75), inset 0 0 20px rgba(217, 0, 18, 0.12);
+            backdrop-filter: blur(12px);
+        }
+        .swatch-active {
+            transform: scale(1.18);
+            box-shadow: 0 0 15px #ffffff, 0 0 5px #000000;
+            border: 2px solid #ffffff !important;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 12px rgba(217, 0, 18, 0.85)); }
+            50% { filter: drop-shadow(0 0 24px rgba(242, 168, 0, 0.95)); }
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spin-slow {
+            animation: spinSlow 18s linear infinite;
+        }
+        .title-glow {
+            animation: pulseGlow 2.5s infinite ease-in-out;
+        }
+        .tricolor-bar {
+            background: linear-gradient(90deg, #D90012 0%, #D90012 33.3%, #0033A0 33.3%, #0033A0 66.6%, #F2A800 66.6%, #F2A800 100%);
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+    <!-- Main Interactive Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD (Visible during Gameplay) -->
+    <div id="hud-top" class="hidden absolute top-0 left-0 w-full p-3 sm:p-4 flex flex-col items-center pointer-events-none z-20">
+        <div class="w-full max-w-4xl flex items-center justify-between gap-3">
+            <!-- Attempt Counter & Mode Badge -->
+            <div class="flex items-center gap-2 bg-black/55 border border-amber-400/30 px-3 py-1 rounded-full backdrop-blur-md">
+                <span id="hud-attempt" class="font-orbitron text-xs sm:text-sm font-bold text-amber-300 tracking-wider">ATTEMPT 1</span>
+                <span id="hud-practice-badge" class="hidden bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full">PRACTICE</span>
+            </div>
+
+            <!-- Progress Bar (Armenian Tricolor Gradient) -->
+            <div class="flex-1 max-w-md flex items-center gap-2.5">
+                <div class="w-full h-3 sm:h-3.5 bg-black/65 rounded-full border border-amber-300/30 overflow-hidden p-0.5 shadow-inner">
+                    <div id="hud-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#D90012] via-[#2b6cb0] to-[#F2A800] transition-all duration-75 shadow-[0_0_10px_#F2A800]"></div>
+                </div>
+                <span id="hud-progress-text" class="font-orbitron text-xs sm:text-sm font-bold text-amber-200 w-11 text-right">0%</span>
+            </div>
+
+            <!-- Top Action Buttons (Pointer Events Enabled) -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="btn-hud-music" title="Toggle Ghapama / Region Music" class="neon-btn px-2.5 py-1.5 rounded-xl font-orbitron text-[11px] sm:text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    <span>🎵</span><span id="hud-music-label">GHAPAMA</span>
+                </button>
+                <button id="btn-mute" title="Toggle Audio" class="neon-btn p-2 rounded-xl text-amber-300 flex items-center justify-center">
+                    <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                </button>
+                <button id="btn-pause" title="Pause Game (Esc)" class="neon-btn p-2 rounded-xl text-white flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Practice Mode Checkpoint Controls (Bottom Bar outside main canvas action zone) -->
+    <div id="practice-controls" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 z-20 pointer-events-auto">
+        <button id="btn-set-cp" class="neon-btn-green px-3.5 py-2 rounded-xl font-orbitron text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+            <span>◆</span> PLACE CHECKPOINT (Z)
+        </button>
+        <button id="btn-del-cp" class="neon-btn-pink px-3.5 py-2 rounded-xl font-orbitron text-xs font-bold text-pink-300 flex items-center gap-1.5">
+            <span>✕</span> REMOVE LAST (X)
+        </button>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="menu-screen" class="absolute inset-0 flex flex-col items-center justify-center p-4 z-30 bg-black/35 backdrop-blur-[2px]">
+        <div class="text-center mb-6 sm:mb-8 flex flex-col items-center">
+            <!-- Decorative Arevakhach (Armenian Eternity Sign) Emblem -->
+            <div class="mb-2 flex items-center gap-3 px-4 py-1.5 rounded-full bg-black/50 border border-amber-400/40">
+                <svg class="w-5 h-5 text-amber-400 spin-slow" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">
+                    <path d="M32 32 C32 18, 44 10, 52 18" />
+                    <path d="M32 32 C42 22, 56 26, 54 38" />
+                    <path d="M32 32 C46 32, 54 44, 46 52" />
+                    <path d="M32 32 C42 42, 38 56, 26 54" />
+                    <path d="M32 32 C32 46, 20 54, 12 46" />
+                    <path d="M32 32 C22 42, 8 38, 10 26" />
+                    <path d="M32 32 C18 32, 10 20, 18 12" />
+                    <path d="M32 32 C22 22, 26 8, 38 10" />
+                </svg>
+                <span class="text-amber-300 font-orbitron text-xs tracking-widest font-bold">
+                    ՀԱՅԱՍՏԱՆ • ARMENIAN FOLK-ELECTRO
+                </span>
+                <span class="w-6 h-2 rounded-full tricolor-bar inline-block"></span>
+            </div>
+            <h1 class="font-orbitron text-4xl sm:text-6xl md:text-7xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[#ff2a3c] via-[#4d88ff] to-[#F2A800] title-glow">
+                HAYASTAN DASH
+            </h1>
+            <p class="text-amber-100/90 text-sm sm:text-base mt-2 tracking-wide">Dash Across Mount Ararat &amp; Lake Sevan to the Duduk-Electro Beat</p>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-8">
+            <button id="btn-open-garage" class="neon-btn-pink px-6 py-4 rounded-2xl flex flex-col items-center gap-1.5 min-w-[120px]">
+                <svg class="w-7 h-7 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+                <span class="font-orbitron text-xs sm:text-sm font-bold tracking-wider text-rose-200">CUSTOMIZE</span>
+            </button>
+
+            <button id="btn-play-main" class="neon-btn px-10 py-5 rounded-3xl flex flex-col items-center gap-1.5 scale-105">
+                <svg class="w-10 h-10 text-amber-300" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span class="font-orbitron text-base sm:text-lg font-black tracking-widest text-white">PLAY</span>
+            </button>
+
+            <button id="btn-open-levels" class="neon-btn-green px-6 py-4 rounded-2xl flex flex-col items-center gap-1.5 min-w-[120px]">
+                <svg class="w-7 h-7 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span class="font-orbitron text-xs sm:text-sm font-bold tracking-wider text-blue-200">REGIONS</span>
+            </button>
+        </div>
+
+        <!-- Quick Selected Level Card -->
+        <div class="glass-panel px-5 py-3 rounded-2xl flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-sm">
+            <div class="flex items-center gap-2">
+                <span class="text-slate-300 font-semibold">REGION:</span>
+                <span id="menu-selected-level" class="font-orbitron font-bold text-amber-300">1. YEREVAN SUNSET</span>
+                <span id="menu-selected-best" class="bg-white/10 px-2.5 py-0.5 rounded-lg font-orbitron text-xs text-emerald-300">BEST: 0%</span>
+            </div>
+            <!-- Relaxed / Classic Pace Toggle -->
+            <div class="flex items-center bg-black/50 p-1 rounded-xl border border-white/15">
+                <button id="btn-pace-relaxed" class="px-3 py-1 rounded-lg font-orbitron text-xs font-bold bg-emerald-500/30 text-emerald-300 border border-emerald-400/60 transition-all">
+                    RELAXED PACE
+                </button>
+                <button id="btn-pace-classic" class="px-3 py-1 rounded-lg font-orbitron text-xs font-bold text-slate-400 hover:text-white transition-all">
+                    CLASSIC
+                </button>
+            </div>
+            <!-- Soundtrack Selector (Hey Jan Ghapama vs Region Folk) -->
+            <div class="flex items-center bg-black/50 p-1 rounded-xl border border-amber-400/25">
+                <button id="btn-music-ghapama" class="px-3 py-1 rounded-lg font-orbitron text-xs font-bold bg-amber-500/30 text-amber-300 border border-amber-400/60 transition-all">
+                    🎃 GHAPAMA
+                </button>
+                <button id="btn-music-region" class="px-3 py-1 rounded-lg font-orbitron text-xs font-bold text-slate-400 hover:text-white transition-all">
+                    REGION BEAT
+                </button>
+            </div>
+        </div>
+
+        <!-- Controls Hint -->
+        <div class="mt-6 text-center text-xs sm:text-sm text-slate-300 flex flex-wrap justify-center gap-4">
+            <span><strong class="text-amber-300">[SPACE / UP / CLICK / TAP]</strong> Jump &amp; Fly</span>
+            <span><strong class="text-rose-400">[HOLD]</strong> Auto-Jump &amp; Ship Thrust</span>
+        </div>
+    </div>
+
+    <!-- Level Selector Modal -->
+    <div id="levels-screen" class="hidden absolute inset-0 flex items-center justify-center p-4 z-40 bg-black/75 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-2xl rounded-3xl p-5 sm:p-7 flex flex-col gap-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 class="font-orbitron text-xl sm:text-2xl font-bold text-amber-300 tracking-wider">SELECT ARMENIAN REGION</h2>
+                <button id="btn-close-levels" class="neon-btn px-3 py-1.5 rounded-xl font-orbitron text-xs font-bold">BACK</button>
+            </div>
+
+            <div id="levels-list" class="grid grid-cols-1 gap-3.5 max-h-[60vh] overflow-y-auto pr-1">
+                <!-- Dynamically Populated Level Cards -->
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" id="toggle-practice" class="w-5 h-5 accent-emerald-400 rounded cursor-pointer">
+                    <span class="font-orbitron text-xs sm:text-sm font-bold text-emerald-300">PRACTICE MODE (CHECKPOINTS)</span>
+                </label>
+                <span class="text-xs text-slate-400 hidden sm:inline">Test tough sections freely</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Icon & Color Customizer Modal -->
+    <div id="garage-screen" class="hidden absolute inset-0 flex items-center justify-center p-4 z-40 bg-black/75 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-xl rounded-3xl p-5 sm:p-7 flex flex-col gap-5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 class="font-orbitron text-xl sm:text-2xl font-bold text-amber-300 tracking-wider">ARMENIAN EMBLEM GARAGE</h2>
+                <button id="btn-close-garage" class="neon-btn-pink px-3 py-1.5 rounded-xl font-orbitron text-xs font-bold">DONE</button>
+            </div>
+
+            <!-- Live Preview Box -->
+            <div class="flex items-center justify-center gap-8 py-4 bg-black/40 rounded-2xl border border-amber-400/20">
+                <div class="flex flex-col items-center gap-2">
+                    <canvas id="previewCubeCanvas" width="84" height="84" class="rounded-xl"></canvas>
+                    <span class="font-orbitron text-[11px] text-amber-200">CUBE</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <canvas id="previewShipCanvas" width="104" height="84" class="rounded-xl"></canvas>
+                    <span class="font-orbitron text-[11px] text-amber-200">SHIP</span>
+                </div>
+            </div>
+
+            <!-- Icon Shape Selection -->
+            <div>
+                <div class="font-orbitron text-xs text-slate-300 mb-2">SELECT ARMENIAN EMBLEM</div>
+                <div id="icon-grid" class="grid grid-cols-5 gap-2.5"></div>
+            </div>
+
+            <!-- Primary & Secondary Colors -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <div class="font-orbitron text-xs text-slate-300 mb-2">PRIMARY COLOR</div>
+                    <div id="primary-colors" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <div class="font-orbitron text-xs text-slate-300 mb-2">SECONDARY ACCENT</div>
+                    <div id="secondary-colors" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-screen" class="hidden absolute inset-0 flex items-center justify-center p-4 z-40 bg-black/70 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-sm rounded-3xl p-6 text-center flex flex-col gap-4">
+            <h2 class="font-orbitron text-2xl sm:text-3xl font-black text-amber-300 tracking-widest">PAUSED</h2>
+            <p id="pause-level-info" class="text-sm text-slate-300">Region 1: Yerevan Sunset - 42%</p>
+            <div class="flex flex-col gap-3 mt-2">
+                <button id="btn-resume" class="neon-btn py-3 rounded-xl font-orbitron font-bold text-white tracking-wider">RESUME</button>
+                <button id="btn-restart" class="neon-btn-green py-3 rounded-xl font-orbitron font-bold text-blue-300 tracking-wider">RESTART STAGE</button>
+                <button id="btn-toggle-practice-pause" class="neon-btn py-2.5 rounded-xl font-orbitron text-xs font-bold text-amber-200 tracking-wider">SWITCH TO PRACTICE MODE</button>
+                <button id="btn-quit" class="neon-btn-pink py-3 rounded-xl font-orbitron font-bold text-rose-300 tracking-wider">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Complete Overlay -->
+    <div id="complete-screen" class="hidden absolute inset-0 flex items-center justify-center p-4 z-40 bg-black/75 backdrop-blur-md">
+        <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 text-center flex flex-col gap-4 border-amber-400/50">
+            <div class="font-orbitron text-xs tracking-widest text-amber-300">ՀԱՂԹԱՆԱԿ • STAGE CLEARED!</div>
+            <h2 id="complete-title" class="font-orbitron text-3xl sm:text-4xl font-black text-white neon-text-cyan">YEREVAN SUNSET</h2>
+            <div class="grid grid-cols-2 gap-3 my-2 bg-black/40 p-4 rounded-2xl border border-white/10">
+                <div>
+                    <div class="text-xs text-slate-400 font-orbitron">ATTEMPTS</div>
+                    <div id="complete-attempts" class="font-orbitron text-2xl font-bold text-amber-300">4</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-400 font-orbitron">MODE</div>
+                    <div id="complete-mode" class="font-orbitron text-lg font-bold text-emerald-300 mt-1">NORMAL</div>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 mt-2">
+                <button id="btn-replay-level" class="neon-btn flex-1 py-3 rounded-xl font-orbitron text-xs sm:text-sm font-bold">REPLAY</button>
+                <button id="btn-next-level" class="neon-btn-green flex-1 py-3 rounded-xl font-orbitron text-xs sm:text-sm font-bold text-blue-300">NEXT REGION</button>
+                <button id="btn-complete-menu" class="neon-btn-pink flex-1 py-3 rounded-xl font-orbitron text-xs sm:text-sm font-bold text-rose-300">MENU</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * HAYASTAN DASH - ARMENIAN RHYTHM PLATFORMER ENGINE
+ * Armenian Hijaz / Folk-Electronic Synthesizer, Duduk Lead, Dhol Percussion,
+ * Mount Ararat & Khor Virap Parallax, Tuff Stone & Pomegranate Mechanics
+ * ============================================================================
+ */
+
+// ----------------------------------------------------------------------------
+// 1. WEB AUDIO API ARMENIAN FOLK-ELECTRONIC SYNTHESIZER & BEAT DETECTOR
+// ----------------------------------------------------------------------------
+class RhythmAudioEngine {
+    constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.isMuted = false;
+        this.isPlaying = false;
+        this.bpm = 132;
+        this.step = 0;
+        this.timerID = null;
+        this.nextNoteTime = 0;
+        this.beatPulse = 0;
+        this.trackIndex = 0;
+
+        // Melodic & Bass sequences using Armenian Hijaz (Phrygian Dominant) & Harmonic Minor scales!
+        // Hijaz in D: D(62), Eb(63), F#(66), G(67), A(69), Bb(70), C(72), D(74)
+        this.tracks = [
+            {
+                // Track 0: Hey Jan Ghapama (Հեյ Ջան Ղափամա) - Upbeat 32-step Folk-Electro Remix!
+                // Chorus: "Hey jan ghapama, hamov hotov ghapama..." in D Hijaz
+                bpm: 134,
+                bass: [
+                    38, 50, 38, 50,  38, 50, 38, 50,  43, 55, 43, 55,  38, 50, 45, 38,
+                    38, 50, 38, 50,  43, 55, 43, 55,  45, 57, 45, 57,  38, 50, 38, 0
+                ],
+                lead: [
+                    // "Hey jan gha-pa-ma..."
+                    69, 0,  69, 0,   70, 69, 67, 66,  67, 0,  67, 0,   69, 67, 66, 63,
+                    // "Ha-mov ho-tov gha-pa-ma..."
+                    66, 67, 69, 70,  74, 70, 69, 67,  66, 67, 66, 63,  62, 0,  62, 0
+                ]
+            },
+            {
+                // Track 1: Yerevan Sunset (128 BPM, D Hijaz / Armenian Dance Groove)
+                bpm: 128,
+                bass: [38, 38, 50, 38, 39, 39, 51, 39, 43, 43, 55, 43, 45, 45, 50, 45],
+                lead: [69, 0, 70, 69, 67, 66, 63, 62, 66, 67, 69, 70, 74, 70, 69, 66]
+            },
+            {
+                // Track 2: Sevan Waves (138 BPM, E Hijaz / Shalakho-inspired Pulse)
+                bpm: 138,
+                bass: [40, 52, 40, 41, 53, 41, 45, 57, 45, 47, 59, 47, 40, 52, 47, 40],
+                lead: [71, 72, 71, 69, 68, 65, 64, 0, 68, 69, 71, 72, 76, 74, 72, 71]
+            },
+            {
+                // Track 3: Ararat Peak (148 BPM, A Harmonic Minor / Kochari Highland Energy)
+                bpm: 148,
+                bass: [45, 45, 57, 45, 50, 50, 62, 50, 52, 52, 64, 52, 45, 57, 52, 45],
+                lead: [76, 77, 80, 81, 80, 77, 76, 74, 72, 74, 76, 77, 76, 74, 72, 71]
+            }
+        ];
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = this.isMuted ? 0 : 0.35;
+            this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    toggleMute() {
+        this.isMuted = !this.isMuted;
+        if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.35, this.ctx.currentTime);
+        }
+        return this.isMuted;
+    }
+
+    midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+    }
+
+    startMusic(trackIndex = 0) {
+        this.init();
+        this.stopMusic();
+        this.trackIndex = trackIndex % this.tracks.length;
+        this.bpm = this.tracks[this.trackIndex].bpm;
+        this.step = 0;
+        this.isPlaying = true;
+        this.nextNoteTime = this.ctx.currentTime + 0.05;
+        this.scheduler();
+    }
+
+    stopMusic() {
+        this.isPlaying = false;
+        if (this.timerID) {
+            clearTimeout(this.timerID);
+            this.timerID = null;
+        }
+    }
+
+    scheduler() {
+        if (!this.isPlaying) return;
+        const secondsPer16th = (60.0 / this.bpm) / 4;
+        const patternLen = this.tracks[this.trackIndex].lead.length;
+        while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+            this.scheduleStep(this.step, this.nextNoteTime, secondsPer16th);
+            this.nextNoteTime += secondsPer16th;
+            this.step = (this.step + 1) % patternLen;
+        }
+        this.timerID = setTimeout(() => this.scheduler(), 25);
+    }
+
+    scheduleStep(step, time, dur) {
+        if (this.isMuted || !this.ctx) return;
+        const track = this.tracks[this.trackIndex];
+
+        // 1. Dhol Dum (Deep resonant Armenian drum beat on quarter beats)
+        if (step % 4 === 0) {
+            this.playKick(time);
+            this.beatPulse = 1.0;
+        }
+
+        // 2. Dhol Tek / Rim Accent (Syncopated Armenian folk rhythm)
+        if (step % 8 === 4 || step % 16 === 14) {
+            this.playSnare(time);
+        }
+
+        // 3. Crisp Hi-Hat / Zill
+        if (step % 2 === 1) {
+            this.playHat(time, step % 4 === 2 ? 0.08 : 0.04);
+        }
+
+        // 4. Bass Synth
+        const bassNote = track.bass[step % track.bass.length];
+        if (bassNote > 0) {
+            this.playBass(this.midiToFreq(bassNote), time, dur * 0.9);
+        }
+
+        // 5. Duduk-Electro Lead Melody
+        const leadNote = track.lead[step % track.lead.length];
+        if (leadNote > 0) {
+            this.playDudukLead(this.midiToFreq(leadNote), time, dur * 1.35);
+        }
+    }
+
+    playKick(time) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+
+        gain.gain.setValueAtTime(0.85, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.17);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(time);
+        osc.stop(time + 0.18);
+    }
+
+    playSnare(time) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, time);
+        osc.frequency.exponentialRampToValueAtTime(85, time + 0.11);
+
+        gain.gain.setValueAtTime(0.42, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.13);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(time);
+        osc.stop(time + 0.14);
+    }
+
+    playHat(time, vol) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(6500, time);
+        gain.gain.setValueAtTime(vol, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(time);
+        osc.stop(time + 0.035);
+    }
+
+    playBass(freq, time, dur) {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, time);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, time);
+        filter.frequency.exponentialRampToValueAtTime(140, time + dur);
+
+        gain.gain.setValueAtTime(0.32, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(time);
+        osc.stop(time + dur + 0.02);
+    }
+
+    // Warm Duduk-inspired double-reed electronic synth voice
+    playDudukLead(freq, time, dur) {
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        // Slight pitch slide into the note for authentic Armenian duduk inflection
+        osc1.frequency.setValueAtTime(freq * 0.985, time);
+        osc1.frequency.linearRampToValueAtTime(freq, time + 0.035);
+        osc2.frequency.setValueAtTime(freq * 1.003, time);
+
+        // Warm woodwind formant filter
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(freq * 2.1, time);
+        filter.Q.setValueAtTime(1.4, time);
+
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.24, time + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + dur + 0.02);
+        osc2.stop(time + dur + 0.02);
+    }
+
+    // Sound Effects
+    playJump() {
+        this.init();
+        if (this.isMuted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.11);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.13);
+    }
+
+    playPad() {
+        this.init();
+        if (this.isMuted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.18);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.21);
+    }
+
+    playPortal() {
+        this.init();
+        if (this.isMuted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.28);
+    }
+
+    playCrash() {
+        this.init();
+        if (this.isMuted) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.28;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(120, now + 0.28);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        noise.start(now);
+    }
+
+    playWin() {
+        this.init();
+        if (this.isMuted) return;
+        const notes = [62, 66, 69, 74, 78, 81]; // D Hijaz celebratory fanfare
+        notes.forEach((n, idx) => {
+            const t = this.ctx.currentTime + idx * 0.08;
+            this.playDudukLead(this.midiToFreq(n), t, 0.28);
+        });
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 2. ARMENIAN REGION DEFINITIONS & HAND-CRAFTED RHYTHM LEVEL MAPS
+// ----------------------------------------------------------------------------
+// Object Types:
+// 'block': solid carved tuff stone block (1x1 tile at x, y)
+// 'spike': triangular obsidian hazard (x, y)
+// 'pad_yellow': pomegranate high jump pad
+// 'pad_pink': apricot medium jump pad
+// 'orb_yellow': mid-air golden apricot ring
+// 'portal_ship': transforms player into Ship mode
+// 'portal_cube': transforms player back into Cube mode
+
+function createLevels() {
+    // REGION 1: YEREVAN SUNSET (Relaxed, Pink Tuff & Mount Ararat Dawn)
+    const level1 = [];
+    // Warm-up rhythm section
+    level1.push({ type: 'spike', x: 16, y: 0 });
+    level1.push({ type: 'spike', x: 28, y: 0 });
+
+    // Easy staircase of carved Yerevan tuff blocks
+    level1.push({ type: 'block', x: 39, y: 0 }, { type: 'block', x: 40, y: 0 }, { type: 'block', x: 41, y: 0 });
+    level1.push({ type: 'block', x: 45, y: 1 }, { type: 'block', x: 46, y: 1 }, { type: 'block', x: 47, y: 1 });
+    level1.push({ type: 'block', x: 51, y: 2 }, { type: 'block', x: 52, y: 2 }, { type: 'block', x: 53, y: 2 });
+    level1.push({ type: 'spike', x: 56, y: 0 });
+
+    // Pomegranate jump pad boost onto wide tuff terrace
+    level1.push({ type: 'pad_yellow', x: 64, y: 0 });
+    for (let x = 68; x <= 76; x++) level1.push({ type: 'block', x, y: 2 });
+    level1.push({ type: 'spike', x: 72, y: 3 });
+
+    // Golden Apricot Orb leap across obsidian pit
+    level1.push({ type: 'spike', x: 83, y: 0 }, { type: 'spike', x: 84, y: 0 });
+    level1.push({ type: 'orb_yellow', x: 84, y: 2.3 });
+    for (let x = 88; x <= 94; x++) level1.push({ type: 'block', x, y: 1 });
+
+    // Ship Flight Segment over Ararat Valley (wide, spacious sky corridor)
+    level1.push({ type: 'portal_ship', x: 101, y: 1.5 });
+    for (let x = 109; x <= 114; x++) level1.push({ type: 'block', x, y: 0 });
+    for (let x = 121; x <= 126; x++) level1.push({ type: 'block', x, y: 6 });
+    for (let x = 133; x <= 138; x++) level1.push({ type: 'block', x, y: 0 });
+    for (let x = 144; x <= 149; x++) level1.push({ type: 'block', x, y: 6 });
+    level1.push({ type: 'portal_cube', x: 155, y: 2 });
+
+    // Victory sprint toward Republic Square Gate
+    level1.push({ type: 'spike', x: 165, y: 0 });
+    level1.push({ type: 'pad_pink', x: 173, y: 0 });
+    level1.push({ type: 'block', x: 176, y: 1 }, { type: 'block', x: 177, y: 1 }, { type: 'block', x: 178, y: 1 });
+    level1.push({ type: 'spike', x: 185, y: 0 });
+
+    // REGION 2: SEVAN WAVES (Turquoise Lake Sevan & Sevanavank Peninsula)
+    const level2 = [];
+    level2.push({ type: 'spike', x: 15, y: 0 }, { type: 'spike', x: 16, y: 0 });
+    level2.push({ type: 'pad_yellow', x: 24, y: 0 });
+    for (let x = 28; x <= 34; x++) level2.push({ type: 'block', x, y: 2 });
+    level2.push({ type: 'orb_yellow', x: 38, y: 2.8 });
+    for (let x = 42; x <= 48; x++) level2.push({ type: 'block', x, y: 3 });
+    level2.push({ type: 'spike', x: 45, y: 4 });
+
+    // Stepping stones across Lake Sevan
+    level2.push({ type: 'spike', x: 54, y: 0 }, { type: 'spike', x: 55, y: 0 });
+    level2.push({ type: 'block', x: 59, y: 0 }, { type: 'block', x: 60, y: 0 });
+    level2.push({ type: 'block', x: 65, y: 1 }, { type: 'block', x: 66, y: 1 });
+    level2.push({ type: 'orb_yellow', x: 70, y: 2.3 });
+    level2.push({ type: 'block', x: 74, y: 2 }, { type: 'block', x: 75, y: 2 }, { type: 'block', x: 76, y: 2 });
+
+    // Ship over Sevanavank Monastery
+    level2.push({ type: 'portal_ship', x: 83, y: 2 });
+    for (let x = 90; x <= 95; x++) {
+        level2.push({ type: 'block', x, y: 0 });
+        level2.push({ type: 'block', x, y: 7 });
+    }
+    for (let x = 104; x <= 109; x++) {
+        level2.push({ type: 'block', x, y: 1 });
+        level2.push({ type: 'block', x, y: 8 });
+    }
+    for (let x = 118; x <= 123; x++) {
+        level2.push({ type: 'block', x, y: 0 });
+        level2.push({ type: 'block', x, y: 7 });
+    }
+    level2.push({ type: 'portal_cube', x: 130, y: 2 });
+
+    // Final Pomegranate & Apricot Combo
+    level2.push({ type: 'spike', x: 139, y: 0 }, { type: 'spike', x: 140, y: 0 });
+    level2.push({ type: 'pad_yellow', x: 147, y: 0 });
+    level2.push({ type: 'orb_yellow', x: 152, y: 3.4 });
+    for (let x = 156; x <= 163; x++) level2.push({ type: 'block', x, y: 3 });
+    level2.push({ type: 'spike', x: 169, y: 0 });
+
+    // REGION 3: ARARAT PEAK (Tricolor Highlands & Khor Virap)
+    const level3 = [];
+    level3.push({ type: 'spike', x: 15, y: 0 }, { type: 'spike', x: 16, y: 0 });
+    level3.push({ type: 'orb_yellow', x: 22, y: 1.8 });
+    level3.push({ type: 'block', x: 26, y: 1 }, { type: 'block', x: 27, y: 1 }, { type: 'block', x: 28, y: 1 });
+    level3.push({ type: 'pad_yellow', x: 28, y: 2 });
+    for (let x = 33; x <= 39; x++) level3.push({ type: 'block', x, y: 4 });
+    level3.push({ type: 'spike', x: 36, y: 5 });
+
+    // Double Apricot Orb Sky Hop
+    level3.push({ type: 'orb_yellow', x: 44, y: 3.8 });
+    level3.push({ type: 'orb_yellow', x: 50, y: 3.8 });
+    for (let x = 54; x <= 60; x++) level3.push({ type: 'block', x, y: 2 });
+
+    // High-Altitude Ship Flight past Sis & Masis
+    level3.push({ type: 'portal_ship', x: 66, y: 2.5 });
+    for (let x = 74; x <= 78; x++) {
+        level3.push({ type: 'block', x, y: 0 }, { type: 'block', x, y: 1 });
+        level3.push({ type: 'block', x, y: 8 });
+    }
+    for (let x = 87; x <= 91; x++) {
+        level3.push({ type: 'block', x, y: 0 });
+        level3.push({ type: 'block', x, y: 7 }, { type: 'block', x, y: 8 });
+    }
+    for (let x = 100; x <= 104; x++) {
+        level3.push({ type: 'block', x, y: 0 }, { type: 'block', x, y: 1 });
+        level3.push({ type: 'block', x, y: 8 });
+    }
+    level3.push({ type: 'portal_cube', x: 111, y: 2.5 });
+
+    // Triumphant Descent
+    level3.push({ type: 'spike', x: 120, y: 0 }, { type: 'spike', x: 121, y: 0 });
+    level3.push({ type: 'pad_pink', x: 128, y: 0 });
+    level3.push({ type: 'block', x: 132, y: 1 }, { type: 'block', x: 133, y: 1 });
+    level3.push({ type: 'orb_yellow', x: 137, y: 2.4 });
+    for (let x = 141; x <= 147; x++) level3.push({ type: 'block', x, y: 3 });
+    level3.push({ type: 'spike', x: 153, y: 0 }, { type: 'spike', x: 154, y: 0 });
+    level3.push({ type: 'orb_yellow', x: 160, y: 1.9 });
+    level3.push({ type: 'block', x: 164, y: 1 }, { type: 'block', x: 165, y: 1 }, { type: 'block', x: 166, y: 1 });
+
+    return [
+        {
+            id: 0,
+            name: 'YEREVAN SUNSET',
+            difficulty: 'GENTLE • 1★',
+            speed: 8.6,
+            length: 196,
+            bgTop: '#240b24',
+            bgBot: '#5e1b35',
+            accent: '#F2A800',
+            floorColor: '#2d1122',
+            objects: level1
+        },
+        {
+            id: 1,
+            name: 'SEVAN WAVES',
+            difficulty: 'MODERATE • 2★',
+            speed: 9.4,
+            length: 180,
+            bgTop: '#071d3a',
+            bgBot: '#0f4c75',
+            accent: '#38bdf8',
+            floorColor: '#092647',
+            objects: level2
+        },
+        {
+            id: 2,
+            name: 'ARARAT PEAK',
+            difficulty: 'HEROIC • 3★',
+            speed: 10.2,
+            length: 178,
+            bgTop: '#2b0912',
+            bgBot: '#142459',
+            accent: '#ff3b4e',
+            floorColor: '#1b1026',
+            objects: level3
+        }
+    ];
+}
+
+const LEVELS = createLevels();
+
+// ----------------------------------------------------------------------------
+// 3. MAIN GAME ENGINE & RENDERER
+// ----------------------------------------------------------------------------
+class HayastanDashGame {
+    constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.audio = new RhythmAudioEngine();
+
+        // Persistent Save Data
+        this.saveData = this.loadSaveData();
+
+        // Game State
+        this.state = 'MENU'; // MENU, PLAYING, PAUSED, CRASHING, COMPLETE
+        this.currentLevelIdx = 0;
+        this.practiceMode = false;
+        this.classicSpeed = false; // Default false = Relaxed (easier) pace
+        this.ghapamaMode = true;   // Default true = Play "Hey Jan Ghapama" folk-electro remix!
+        this.attempt = 1;
+        this.crashTimer = 0;
+        this.shakeIntensity = 0;
+
+        // Input State
+        this.isHolding = false;
+        this.jumpJustPressed = false;
+        this.orbConsumedThisPress = false;
+
+        // Player Physics (in Grid Tile units for resolution-independent precision!)
+        this.player = {
+            x: 0,           // Horizontal progress in tiles
+            y: 0,           // Vertical height in tiles above floor (0 = ground)
+            vy: 0,          // Vertical velocity (tiles/sec)
+            rotation: 0,    // Degrees
+            mode: 'cube',   // 'cube' or 'ship'
+            grounded: true,
+            dead: false
+        };
+
+        // Checkpoints for Practice Mode
+        this.checkpoints = [];
+        this.autoCheckpointTimer = 0;
+
+        // Visual FX Pools
+        this.particles = [];
+        this.trail = [];
+        this.bgShapes = [];
+        this.initBgShapes();
+
+        // Responsive Dimensions
+        this.tileSize = 44;
+        this.groundY = 0;
+        this.playerScreenX = 0;
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+
+        // Bind Controls & UI
+        this.bindEvents();
+        this.renderUIState();
+        this.updateGaragePreviews();
+
+        // Start Main Loop
+        this.lastTime = performance.now();
+        requestAnimationFrame((t) => this.loop(t));
+    }
+
+    loadSaveData() {
+        try {
+            const raw = localStorage.getItem('hayastan_dash_save_v1');
+            if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+            bestProgress: [0, 0, 0],
+            practiceBest: [0, 0, 0],
+            iconId: 0,
+            primaryColor: '#F2A800',
+            secondaryColor: '#D90012'
+        };
+    }
+
+    saveProgress() {
+        try {
+            localStorage.setItem('hayastan_dash_save_v1', JSON.stringify(this.saveData));
+        } catch (e) {}
+    }
+
+    resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        this.canvas.width = rect.width * dpr;
+        this.canvas.height = rect.height * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.viewWidth = rect.width;
+        this.viewHeight = rect.height;
+
+        // Scale tile size smoothly for mobile vs desktop
+        this.tileSize = Math.max(32, Math.min(50, Math.floor(this.viewHeight / 13.5)));
+        this.groundY = Math.floor(this.viewHeight * 0.78);
+        this.playerScreenX = Math.floor(this.viewWidth * (this.viewWidth < 640 ? 0.22 : 0.26));
+    }
+
+    initBgShapes() {
+        this.bgShapes = [];
+        for (let i = 0; i < 12; i++) {
+            this.bgShapes.push({
+                x: Math.random() * 1600,
+                y: 40 + Math.random() * 340,
+                size: 26 + Math.random() * 44,
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.85,
+                speedFactor: 0.14 + Math.random() * 0.22
+            });
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // INPUT & UI BINDINGS
+    // ------------------------------------------------------------------------
+    bindEvents() {
+        const handlePressDown = (e) => {
+            if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.glass-panel')) return;
+            if (this.state === 'PLAYING') {
+                if (!this.isHolding) {
+                    this.jumpJustPressed = true;
+                    this.orbConsumedThisPress = false;
+                }
+                this.isHolding = true;
+            }
+        };
+
+        const handlePressUp = () => {
+            this.isHolding = false;
+            this.orbConsumedThisPress = false;
+        };
+
+        window.addEventListener('mousedown', handlePressDown);
+        window.addEventListener('mouseup', handlePressUp);
+        window.addEventListener('touchstart', (e) => {
+            handlePressDown(e);
+        }, { passive: true });
+        window.addEventListener('touchend', handlePressUp);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                if (this.state === 'PLAYING') {
+                    e.preventDefault();
+                    if (!this.isHolding) {
+                        this.jumpJustPressed = true;
+                        this.orbConsumedThisPress = false;
+                    }
+                    this.isHolding = true;
+                } else if (this.state === 'MENU' && e.code === 'Space') {
+                    e.preventDefault();
+                    this.startLevel(this.currentLevelIdx);
+                }
+            } else if (e.code === 'Escape' || e.code === 'KeyP') {
+                if (this.state === 'PLAYING') this.pauseGame();
+                else if (this.state === 'PAUSED') this.resumeGame();
+            } else if (e.code === 'KeyR') {
+                if (this.state === 'PLAYING' || this.state === 'PAUSED') {
+                    this.checkpoints = [];
+                    this.attempt = 1;
+                    this.startLevel(this.currentLevelIdx);
+                }
+            } else if (e.code === 'KeyZ' && this.state === 'PLAYING' && this.practiceMode) {
+                this.placeCheckpoint();
+            } else if (e.code === 'KeyX' && this.state === 'PLAYING' && this.practiceMode) {
+                this.removeLastCheckpoint();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                this.isHolding = false;
+                this.orbConsumedThisPress = false;
+            }
+        });
+
+        // Menu & HUD Buttons
+        document.getElementById('btn-play-main').onclick = () => {
+            this.practiceMode = document.getElementById('toggle-practice').checked;
+            this.attempt = 1;
+            this.checkpoints = [];
+            this.startLevel(this.currentLevelIdx);
+        };
+
+        document.getElementById('btn-open-levels').onclick = () => {
+            this.populateLevelsModal();
+            document.getElementById('levels-screen').classList.remove('hidden');
+        };
+        document.getElementById('btn-close-levels').onclick = () => {
+            this.practiceMode = document.getElementById('toggle-practice').checked;
+            document.getElementById('levels-screen').classList.add('hidden');
+            this.renderUIState();
+        };
+
+        document.getElementById('btn-open-garage').onclick = () => {
+            this.populateGarageModal();
+            document.getElementById('garage-screen').classList.remove('hidden');
+        };
+        document.getElementById('btn-close-garage').onclick = () => {
+            document.getElementById('garage-screen').classList.add('hidden');
+        };
+
+        document.getElementById('btn-mute').onclick = (e) => {
+            e.stopPropagation();
+            const muted = this.audio.toggleMute();
+            document.getElementById('icon-sound-on').classList.toggle('hidden', muted);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', !muted);
+        };
+
+        document.getElementById('btn-pause').onclick = (e) => {
+            e.stopPropagation();
+            if (this.state === 'PLAYING') this.pauseGame();
+        };
+
+        document.getElementById('btn-resume').onclick = () => this.resumeGame();
+        document.getElementById('btn-restart').onclick = () => {
+            this.checkpoints = [];
+            this.attempt = 1;
+            this.startLevel(this.currentLevelIdx);
+        };
+        document.getElementById('btn-toggle-practice-pause').onclick = () => {
+            this.practiceMode = !this.practiceMode;
+            document.getElementById('toggle-practice').checked = this.practiceMode;
+            this.checkpoints = [];
+            this.attempt = 1;
+            this.startLevel(this.currentLevelIdx);
+        };
+        document.getElementById('btn-quit').onclick = () => this.returnToMenu();
+
+        // Practice Checkpoints
+        document.getElementById('btn-set-cp').onclick = (e) => {
+            e.stopPropagation();
+            this.placeCheckpoint();
+        };
+        document.getElementById('btn-del-cp').onclick = (e) => {
+            e.stopPropagation();
+            this.removeLastCheckpoint();
+        };
+
+        // Complete Screen Buttons
+        document.getElementById('btn-replay-level').onclick = () => {
+            this.checkpoints = [];
+            this.attempt = 1;
+            this.startLevel(this.currentLevelIdx);
+        };
+        document.getElementById('btn-next-level').onclick = () => {
+            this.currentLevelIdx = (this.currentLevelIdx + 1) % LEVELS.length;
+            this.checkpoints = [];
+            this.attempt = 1;
+            this.startLevel(this.currentLevelIdx);
+        };
+        document.getElementById('btn-complete-menu').onclick = () => this.returnToMenu();
+
+        // Pace / Difficulty Selector (Relaxed vs Classic)
+        const btnRelaxed = document.getElementById('btn-pace-relaxed');
+        const btnClassic = document.getElementById('btn-pace-classic');
+        btnRelaxed.onclick = () => {
+            this.classicSpeed = false;
+            btnRelaxed.className = 'px-3 py-1 rounded-lg font-orbitron text-xs font-bold bg-emerald-500/30 text-emerald-300 border border-emerald-400/60 transition-all';
+            btnClassic.className = 'px-3 py-1 rounded-lg font-orbitron text-xs font-bold text-slate-400 hover:text-white transition-all';
+        };
+        btnClassic.onclick = () => {
+            this.classicSpeed = true;
+            btnClassic.className = 'px-3 py-1 rounded-lg font-orbitron text-xs font-bold bg-fuchsia-500/30 text-fuchsia-300 border border-fuchsia-400/60 transition-all';
+            btnRelaxed.className = 'px-3 py-1 rounded-lg font-orbitron text-xs font-bold text-slate-400 hover:text-white transition-all';
+        };
+
+        // Soundtrack Toggle (Hey Jan Ghapama vs Region Folk)
+        const setMusicMode = (useGhapama) => {
+            this.ghapamaMode = useGhapama;
+            const btnGhapama = document.getElementById('btn-music-ghapama');
+            const btnRegion = document.getElementById('btn-music-region');
+            const hudLabel = document.getElementById('hud-music-label');
+
+            if (useGhapama) {
+                btnGhapama.className = 'px-3 py-1 rounded-lg font-orbitron text-xs font-bold bg-amber-500/30 text-amber-300 border border-amber-400/60 transition-all';
+                btnRegion.className = 'px-3 py-1 rounded-lg font-orbitron text-xs font-bold text-slate-400 hover:text-white transition-all';
+                if (hudLabel) hudLabel.textContent = 'GHAPAMA';
+            } else {
+                btnRegion.className = 'px-3 py-1 rounded-lg font-orbitron text-xs font-bold bg-cyan-500/30 text-cyan-300 border border-cyan-400/60 transition-all';
+                btnGhapama.className = 'px-3 py-1 rounded-lg font-orbitron text-xs font-bold text-slate-400 hover:text-white transition-all';
+                if (hudLabel) hudLabel.textContent = 'REGION';
+            }
+
+            if (this.state === 'PLAYING') {
+                this.audio.startMusic(this.getActiveTrackIndex(this.currentLevelIdx));
+            }
+        };
+
+        document.getElementById('btn-music-ghapama').onclick = () => setMusicMode(true);
+        document.getElementById('btn-music-region').onclick = () => setMusicMode(false);
+        document.getElementById('btn-hud-music').onclick = (e) => {
+            e.stopPropagation();
+            setMusicMode(!this.ghapamaMode);
+        };
+    }
+
+    getActiveTrackIndex(levelIdx) {
+        return this.ghapamaMode ? 0 : (levelIdx + 1);
+    }
+
+    getEffectiveSpeed(lvl) {
+        return this.classicSpeed ? lvl.speed * 1.18 : lvl.speed;
+    }
+
+    // ------------------------------------------------------------------------
+    // LEVEL & STATE TRANSITIONS
+    // ------------------------------------------------------------------------
+    startLevel(idx) {
+        this.currentLevelIdx = idx;
+        const lvl = LEVELS[idx];
+
+        // Reset level objects' triggered flags
+        lvl.objects.forEach(o => { o.triggered = false; });
+
+        this.particles = [];
+        this.trail = [];
+        this.isHolding = false;
+        this.jumpJustPressed = false;
+        this.orbConsumedThisPress = false;
+        this.shakeIntensity = 0;
+
+        // Spawn at latest Practice Checkpoint if available
+        if (this.practiceMode && this.checkpoints.length > 0) {
+            const cp = this.checkpoints[this.checkpoints.length - 1];
+            this.player = {
+                x: cp.x,
+                y: cp.y,
+                vy: 0,
+                rotation: Math.round(cp.rotation / 90) * 90,
+                mode: cp.mode,
+                grounded: cp.grounded,
+                dead: false
+            };
+        } else {
+            this.player = {
+                x: 0,
+                y: 0,
+                vy: 0,
+                rotation: 0,
+                mode: 'cube',
+                grounded: true,
+                dead: false
+            };
+        }
+
+        // Hide all modals & show HUD
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('levels-screen').classList.add('hidden');
+        document.getElementById('garage-screen').classList.add('hidden');
+        document.getElementById('pause-screen').classList.add('hidden');
+        document.getElementById('complete-screen').classList.add('hidden');
+        document.getElementById('hud-top').classList.remove('hidden');
+
+        document.getElementById('hud-practice-badge').classList.toggle('hidden', !this.practiceMode);
+        document.getElementById('practice-controls').classList.toggle('hidden', !this.practiceMode);
+
+        this.state = 'PLAYING';
+
+        document.getElementById('hud-attempt').textContent = `ATTEMPT ${this.attempt}`;
+        this.audio.startMusic(this.getActiveTrackIndex(idx));
+    }
+
+    placeCheckpoint() {
+        if (!this.practiceMode || this.player.dead) return;
+        this.checkpoints.push({
+            x: this.player.x,
+            y: this.player.y,
+            rotation: this.player.rotation,
+            mode: this.player.mode,
+            grounded: this.player.grounded
+        });
+        this.spawnBurst(this.playerScreenX, this.groundY - (this.player.y + 0.5) * this.tileSize, '#10b981', 12);
+    }
+
+    removeLastCheckpoint() {
+        if (this.checkpoints.length > 0) {
+            this.checkpoints.pop();
+        }
+    }
+
+    pauseGame() {
+        this.state = 'PAUSED';
+        this.audio.stopMusic();
+        const lvl = LEVELS[this.currentLevelIdx];
+        const pct = Math.min(100, Math.floor((this.player.x / lvl.length) * 100));
+        document.getElementById('pause-level-info').textContent = `Region ${lvl.id + 1}: ${lvl.name} — ${pct}%`;
+        document.getElementById('btn-toggle-practice-pause').textContent =
+            this.practiceMode ? 'SWITCH TO NORMAL MODE' : 'SWITCH TO PRACTICE MODE';
+        document.getElementById('pause-screen').classList.remove('hidden');
+    }
+
+    resumeGame() {
+        document.getElementById('pause-screen').classList.add('hidden');
+        this.state = 'PLAYING';
+        this.lastTime = performance.now();
+        this.audio.startMusic(this.getActiveTrackIndex(this.currentLevelIdx));
+    }
+
+    returnToMenu() {
+        this.state = 'MENU';
+        this.audio.stopMusic();
+        document.getElementById('hud-top').classList.add('hidden');
+        document.getElementById('practice-controls').classList.add('hidden');
+        document.getElementById('pause-screen').classList.add('hidden');
+        document.getElementById('complete-screen').classList.add('hidden');
+        document.getElementById('menu-screen').classList.remove('hidden');
+        this.renderUIState();
+    }
+
+    triggerCrash() {
+        if (this.player.dead) return;
+        this.player.dead = true;
+        this.state = 'CRASHING';
+        this.crashTimer = 0.65;
+        this.shakeIntensity = 14;
+        this.audio.stopMusic();
+        this.audio.playCrash();
+
+        // Update best progress
+        const lvl = LEVELS[this.currentLevelIdx];
+        const pct = Math.min(100, Math.floor((this.player.x / lvl.length) * 100));
+        if (this.practiceMode) {
+            if (pct > this.saveData.practiceBest[this.currentLevelIdx]) {
+                this.saveData.practiceBest[this.currentLevelIdx] = pct;
+                this.saveProgress();
+            }
+        } else {
+            if (pct > this.saveData.bestProgress[this.currentLevelIdx]) {
+                this.saveData.bestProgress[this.currentLevelIdx] = pct;
+                this.saveProgress();
+            }
+        }
+
+        // Explosion burst
+        const px = this.playerScreenX;
+        const py = this.groundY - (this.player.y + 0.5) * this.tileSize;
+        this.spawnBurst(px, py, this.saveData.primaryColor, 26);
+        this.spawnBurst(px, py, '#ffffff', 14);
+    }
+
+    triggerComplete() {
+        this.state = 'COMPLETE';
+        this.audio.stopMusic();
+        this.audio.playWin();
+
+        const lvl = LEVELS[this.currentLevelIdx];
+        if (this.practiceMode) {
+            this.saveData.practiceBest[this.currentLevelIdx] = 100;
+        } else {
+            this.saveData.bestProgress[this.currentLevelIdx] = 100;
+        }
+        this.saveProgress();
+
+        document.getElementById('hud-top').classList.add('hidden');
+        document.getElementById('practice-controls').classList.add('hidden');
+        document.getElementById('complete-title').textContent = lvl.name;
+        document.getElementById('complete-attempts').textContent = this.attempt;
+        document.getElementById('complete-mode').textContent = this.practiceMode ? 'PRACTICE' : 'NORMAL';
+        document.getElementById('complete-screen').classList.remove('hidden');
+    }
+
+    // ------------------------------------------------------------------------
+    // PHYSICS & COLLISION ENGINE (SUB-STEPPED FOR ROCK-SOLID PRECISION)
+    // ------------------------------------------------------------------------
+    update(dt) {
+        // Decay beat pulse & screen shake
+        this.audio.beatPulse = Math.max(0, this.audio.beatPulse - dt * 3.8);
+        if (this.shakeIntensity > 0) {
+            this.shakeIntensity = Math.max(0, this.shakeIntensity - dt * 38);
+        }
+
+        // Update particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 450 * dt;
+            p.life -= dt;
+            if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        if (this.state === 'CRASHING') {
+            this.crashTimer -= dt;
+            if (this.crashTimer <= 0) {
+                this.attempt++;
+                this.startLevel(this.currentLevelIdx);
+            }
+            return;
+        }
+
+        if (this.state !== 'PLAYING') {
+            // Gentle idle background drift on Menu
+            for (const s of this.bgShapes) {
+                s.x -= 25 * s.speedFactor * dt;
+                s.rot += s.rotSpeed * dt;
+                if (s.x < -100) s.x = this.viewWidth + 100;
+            }
+            return;
+        }
+
+        const lvl = LEVELS[this.currentLevelIdx];
+        const runSpeed = this.getEffectiveSpeed(lvl);
+        const subSteps = 4;
+        const stepDt = dt / subSteps;
+
+        // Auto-place checkpoint every 2.8s in Practice Mode when safely grounded
+        if (this.practiceMode) {
+            this.autoCheckpointTimer += dt;
+            if (this.autoCheckpointTimer > 2.8 && this.player.grounded) {
+                this.autoCheckpointTimer = 0;
+                this.placeCheckpoint();
+            }
+        }
+
+        for (let s = 0; s < subSteps; s++) {
+            this.stepPhysics(stepDt, lvl, runSpeed);
+            if (this.state !== 'PLAYING') break;
+        }
+
+        // Clear single-frame press trigger after physics frame
+        this.jumpJustPressed = false;
+
+        // Parallax background shapes movement
+        for (const s of this.bgShapes) {
+            s.x -= runSpeed * this.tileSize * s.speedFactor * dt;
+            s.rot += s.rotSpeed * dt;
+            if (s.x < -120) s.x = this.viewWidth + 120;
+        }
+
+        // Trail recording
+        const screenY = this.groundY - (this.player.y + 0.5) * this.tileSize;
+        this.trail.push({ x: this.playerScreenX, y: screenY, life: 0.24 });
+        for (let i = this.trail.length - 1; i >= 0; i--) {
+            this.trail[i].x -= runSpeed * this.tileSize * dt;
+            this.trail[i].life -= dt;
+            if (this.trail[i].life <= 0) this.trail.splice(i, 1);
+        }
+
+        // Update HUD Progress Bar
+        const pct = Math.min(100, Math.floor((this.player.x / lvl.length) * 100));
+        document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+        document.getElementById('hud-progress-text').textContent = `${pct}%`;
+
+        // Check Level Finish
+        if (this.player.x >= lvl.length) {
+            this.triggerComplete();
+        }
+    }
+
+    stepPhysics(dt, lvl, runSpeed) {
+        const p = this.player;
+        const prevY = p.y;
+
+        // Horizontal advance
+        p.x += runSpeed * dt;
+
+        // Mode-specific vertical physics (tuned for responsive, forgiving control!)
+        if (p.mode === 'cube') {
+            const GRAVITY = -58.0;
+            const JUMP_VEL = 17.6;
+
+            // Jump when grounded & holding/pressing jump
+            if (p.grounded && (this.isHolding || this.jumpJustPressed)) {
+                p.vy = JUMP_VEL;
+                p.grounded = false;
+                this.jumpJustPressed = false;
+                this.audio.playJump();
+                this.spawnBurst(this.playerScreenX - 10, this.groundY - p.y * this.tileSize, this.saveData.primaryColor, 6);
+            }
+
+            p.vy += GRAVITY * dt;
+            p.y += p.vy * dt;
+
+            // Rotate smoothly in mid-air, snap to nearest 90° on ground
+            if (!p.grounded) {
+                p.rotation += 380 * dt;
+            } else {
+                const targetRot = Math.round(p.rotation / 90) * 90;
+                p.rotation += (targetRot - p.rotation) * Math.min(1, dt * 25);
+            }
+        } else if (p.mode === 'ship') {
+            // Smooth, gentle Ship physics with subtle damping so hovering is effortless
+            const SHIP_GRAVITY = -25.0;
+            const SHIP_THRUST = 56.0;
+            const MAX_VY = 10.2;
+
+            if (this.isHolding) {
+                p.vy += (SHIP_GRAVITY + SHIP_THRUST) * dt;
+            } else {
+                p.vy += SHIP_GRAVITY * dt;
+            }
+            p.vy *= (1 - 1.2 * dt); // Gentle air damping for smooth flight control
+            p.vy = Math.max(-MAX_VY, Math.min(MAX_VY, p.vy));
+            p.y += p.vy * dt;
+            p.grounded = false;
+
+            // Ship nose tilts with vertical velocity
+            p.rotation = Math.max(-28, Math.min(28, -p.vy * 2.6));
+
+            // Ceiling clamp in Ship mode (generous ceiling)
+            if (p.y > 9.4) {
+                p.y = 9.4;
+                if (p.vy > 0) p.vy = 0;
+            }
+        }
+
+        // Floor Collision (y = 0)
+        if (p.y <= 0) {
+            p.y = 0;
+            p.vy = 0;
+            p.grounded = true;
+        } else {
+            p.grounded = false;
+        }
+
+        // Check nearby Level Objects
+        // Forgiving player AABB: [p.x + 0.16, p.x + 0.84] x [p.y + 0.06, p.y + 0.94]
+        const pLeft = p.x + 0.16;
+        const pRight = p.x + 0.84;
+        const pBottom = p.y + 0.06;
+        const pTop = p.y + 0.94;
+
+        for (let i = 0; i < lvl.objects.length; i++) {
+            const obj = lvl.objects[i];
+            if (obj.x < p.x - 2.5 || obj.x > p.x + 2.5) continue;
+
+            if (obj.type === 'block') {
+                const bLeft = obj.x;
+                const bRight = obj.x + 1.0;
+                const bBottom = obj.y;
+                const bTop = obj.y + 1.0;
+
+                if (pRight > bLeft && pLeft < bRight && pTop > bBottom && pBottom < bTop) {
+                    // Generous landing forgiveness on top of block
+                    const wasAbove = prevY >= bTop - 0.34;
+                    if (wasAbove && p.vy <= 1.5) {
+                        p.y = bTop;
+                        p.vy = 0;
+                        p.grounded = true;
+                    } else if (p.mode === 'ship' && prevY + 1.0 <= bBottom + 0.34 && p.vy >= 0) {
+                        // Ship can safely graze ceiling blocks from underneath
+                        p.y = bBottom - 1.0;
+                        p.vy = 0;
+                    } else {
+                        // Crashed into front wall of block
+                        this.triggerCrash();
+                        return;
+                    }
+                }
+            } else if (obj.type === 'spike') {
+                // Very forgiving spike hitbox (narrow center core so grazing edges won't kill)
+                const sLeft = obj.x + 0.36;
+                const sRight = obj.x + 0.64;
+                const sBottom = obj.y + 0.05;
+                const sTop = obj.y + 0.56;
+
+                if (pRight > sLeft && pLeft < sRight && pTop > sBottom && pBottom < sTop) {
+                    this.triggerCrash();
+                    return;
+                }
+            } else if (obj.type === 'pad_yellow' || obj.type === 'pad_pink') {
+                if (!obj.triggered && pRight > obj.x + 0.05 && pLeft < obj.x + 0.95 && pBottom <= obj.y + 0.45 && pTop >= obj.y) {
+                    obj.triggered = true;
+                    p.vy = obj.type === 'pad_yellow' ? 23.0 : 17.8;
+                    p.grounded = false;
+                    this.audio.playPad();
+                    this.spawnBurst(
+                        this.playerScreenX + (obj.x - p.x + 0.5) * this.tileSize,
+                        this.groundY - obj.y * this.tileSize,
+                        obj.type === 'pad_yellow' ? '#D90012' : '#F2A800',
+                        14
+                    );
+                }
+            } else if (obj.type === 'orb_yellow') {
+                // Wide, forgiving mid-air jump orb activation ring
+                const dx = (p.x + 0.5) - (obj.x + 0.5);
+                const dy = (p.y + 0.5) - (obj.y + 0.5);
+                const dist = Math.hypot(dx, dy);
+                if (dist < 1.45 && (this.jumpJustPressed || (this.isHolding && !this.orbConsumedThisPress)) && !obj.triggered) {
+                    obj.triggered = true;
+                    this.orbConsumedThisPress = true;
+                    this.jumpJustPressed = false;
+                    p.vy = 18.2;
+                    p.grounded = false;
+                    this.audio.playPad();
+                    this.spawnBurst(
+                        this.playerScreenX + (obj.x - p.x + 0.5) * this.tileSize,
+                        this.groundY - (obj.y + 0.5) * this.tileSize,
+                        '#F2A800',
+                        16
+                    );
+                }
+            } else if (obj.type === 'portal_ship' || obj.type === 'portal_cube') {
+                if (!obj.triggered && Math.abs((p.x + 0.5) - (obj.x + 0.5)) < 0.85) {
+                    obj.triggered = true;
+                    const newMode = obj.type === 'portal_ship' ? 'ship' : 'cube';
+                    if (p.mode !== newMode) {
+                        p.mode = newMode;
+                        p.vy *= 0.4;
+                        this.audio.playPortal();
+                        this.spawnBurst(
+                            this.playerScreenX,
+                            this.groundY - (p.y + 0.5) * this.tileSize,
+                            newMode === 'ship' ? '#D90012' : '#F2A800',
+                            20
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    spawnBurst(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 70 + Math.random() * 260;
+            this.particles.push({
+                x,
+                y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 80,
+                size: 3 + Math.random() * 5,
+                color,
+                life: 0.35 + Math.random() * 0.25
+            });
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // RENDERER (ARMENIAN LANDMARKS, AREVAKHACH WHEELS, TUFF & POMEGRANATES)
+    // ------------------------------------------------------------------------
+    draw() {
+        const ctx = this.ctx;
+        const lvl = LEVELS[this.currentLevelIdx];
+        const pulse = this.audio.beatPulse;
+
+        ctx.save();
+        if (this.shakeIntensity > 0) {
+            ctx.translate(
+                (Math.random() - 0.5) * this.shakeIntensity,
+                (Math.random() - 0.5) * this.shakeIntensity
+            );
+        }
+
+        // 1. Dynamic Beat-Reactive Sky Gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, this.groundY);
+        skyGrad.addColorStop(0, lvl.bgTop);
+        skyGrad.addColorStop(1, lvl.bgBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, this.viewWidth, this.viewHeight);
+
+        // Beat flash overlay
+        if (pulse > 0.05) {
+            ctx.fillStyle = `rgba(242, 168, 0, ${pulse * 0.08})`;
+            ctx.fillRect(0, 0, this.viewWidth, this.groundY);
+        }
+
+        // 2. Parallax Mount Ararat (Twin Peaks: Greater Masis & Lesser Sis) + Khor Virap
+        this.drawArmenianLandmarks(ctx, pulse);
+
+        // 3. Floating Beat-Pulsing Arevakhach (Armenian Eternity Wheels)
+        for (const s of this.bgShapes) {
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(s.rot);
+            const scale = 1 + pulse * 0.14;
+            ctx.scale(scale, scale);
+            ctx.strokeStyle = 'rgba(242, 168, 0, 0.16)';
+            ctx.lineWidth = 2.5;
+            this.strokeArevakhach(ctx, s.size * 0.5);
+            ctx.restore();
+        }
+
+        // 4. Perspective Neon Grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.lineWidth = 1;
+        const gridSpacing = this.tileSize * 2;
+        const scrollOffset = (this.player.x * this.tileSize * 0.5) % gridSpacing;
+        for (let gx = -scrollOffset; gx < this.viewWidth; gx += gridSpacing) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, this.groundY);
+            ctx.stroke();
+        }
+        for (let gy = this.groundY - gridSpacing; gy > 0; gy -= gridSpacing) {
+            ctx.beginPath();
+            ctx.moveTo(0, gy);
+            ctx.lineTo(this.viewWidth, gy);
+            ctx.stroke();
+        }
+
+        // 5. Practice Checkpoints
+        if (this.practiceMode) {
+            for (const cp of this.checkpoints) {
+                const cx = this.playerScreenX + (cp.x - this.player.x + 0.5) * this.tileSize;
+                const cy = this.groundY - (cp.y + 0.5) * this.tileSize;
+                if (cx > -50 && cx < this.viewWidth + 50) {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(Math.PI / 4);
+                    ctx.fillStyle = '#10b981';
+                    ctx.shadowColor = '#10b981';
+                    ctx.shadowBlur = 12;
+                    ctx.fillRect(-8, -8, 16, 16);
+                    ctx.restore();
+                }
+            }
+        }
+
+        // 6. Level Objects (Carved Tuff Blocks, Obsidian Spikes, Pomegranates, Apricot Orbs, Portals)
+        this.drawLevelObjects(ctx, lvl, pulse);
+
+        // 7. Finish Line Gate (Armenian Tricolor Arch)
+        const finishX = this.playerScreenX + (lvl.length - this.player.x) * this.tileSize;
+        if (finishX < this.viewWidth + 120) {
+            const triColors = ['#D90012', '#0033A0', '#F2A800'];
+            for (let c = 0; c < 3; c++) {
+                ctx.fillStyle = triColors[c];
+                ctx.fillRect(finishX + c * 6, 0, 6, this.groundY);
+            }
+            ctx.fillStyle = 'rgba(242, 168, 0, 0.25)';
+            ctx.fillRect(finishX - 18, 0, 54, this.groundY);
+        }
+
+        // 8. Ground Floor with Armenian Tricolor Horizon Ribbon
+        ctx.fillStyle = lvl.floorColor;
+        ctx.fillRect(0, this.groundY, this.viewWidth, this.viewHeight - this.groundY);
+
+        // Floor geometric tiles
+        const floorTileW = this.tileSize * 1.5;
+        const floorScroll = (this.player.x * this.tileSize) % floorTileW;
+        ctx.strokeStyle = 'rgba(242, 168, 0, 0.14)';
+        ctx.lineWidth = 1.5;
+        for (let fx = -floorScroll; fx < this.viewWidth; fx += floorTileW) {
+            ctx.strokeRect(fx, this.groundY + 6, floorTileW, this.viewHeight - this.groundY);
+        }
+
+        // Glowing Armenian Tricolor Horizon Line
+        const stripeH = 3.5;
+        ctx.fillStyle = '#D90012';
+        ctx.fillRect(0, this.groundY - 4, this.viewWidth, stripeH);
+        ctx.fillStyle = '#0033A0';
+        ctx.fillRect(0, this.groundY - 0.5, this.viewWidth, stripeH);
+        ctx.fillStyle = '#F2A800';
+        ctx.fillRect(0, this.groundY + 3, this.viewWidth, stripeH);
+
+        // 9. Player Trail & Player Avatar
+        if (!this.player.dead) {
+            for (const t of this.trail) {
+                const alpha = (t.life / 0.24) * 0.48;
+                ctx.fillStyle = this.hexToRgba(this.saveData.primaryColor, alpha);
+                const sz = this.tileSize * 0.65 * (t.life / 0.24);
+                ctx.fillRect(t.x - sz / 2, t.y - sz / 2, sz, sz);
+            }
+
+            const py = this.groundY - (this.player.y + 0.5) * this.tileSize;
+            ctx.save();
+            ctx.translate(this.playerScreenX, py);
+            ctx.rotate((this.player.rotation * Math.PI) / 180);
+            if (this.player.mode === 'cube') {
+                this.drawCubeIcon(ctx, this.tileSize, this.saveData.iconId, this.saveData.primaryColor, this.saveData.secondaryColor);
+            } else {
+                this.drawShipIcon(ctx, this.tileSize, this.saveData.iconId, this.saveData.primaryColor, this.saveData.secondaryColor);
+            }
+            ctx.restore();
+        }
+
+        // 10. Particles
+        for (const pt of this.particles) {
+            ctx.globalAlpha = Math.max(0, pt.life * 2);
+            ctx.fillStyle = pt.color;
+            ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+    }
+
+    hexToRgba(hex, alpha) {
+        const cleanHex = hex.replace('#', '');
+        const r = parseInt(cleanHex.substring(0, 2), 16) || 242;
+        const g = parseInt(cleanHex.substring(2, 4), 16) || 168;
+        const b = parseInt(cleanHex.substring(4, 6), 16) || 0;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    drawArmenianLandmarks(ctx, pulse) {
+        const w = this.viewWidth;
+        const gY = this.groundY;
+        const parallax = (this.player.x * 3.5) % (w + 600);
+
+        // Distant Mount Ararat (Greater Masis & Lesser Sis)
+        const baseX = w * 0.55 - parallax * 0.25;
+        const drawMountainPair = (offsetX) => {
+            const mx = baseX + offsetX;
+            // Greater Ararat (Masis)
+            ctx.fillStyle = 'rgba(20, 16, 42, 0.65)';
+            ctx.beginPath();
+            ctx.moveTo(mx - 280, gY);
+            ctx.lineTo(mx - 40, gY - 245 - pulse * 6);
+            ctx.lineTo(mx + 180, gY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Snow Cap on Greater Masis
+            ctx.fillStyle = 'rgba(255, 245, 238, 0.22)';
+            ctx.beginPath();
+            ctx.moveTo(mx - 40, gY - 245 - pulse * 6);
+            ctx.lineTo(mx - 108, gY - 175);
+            ctx.lineTo(mx - 65, gY - 165);
+            ctx.lineTo(mx - 38, gY - 182);
+            ctx.lineTo(mx - 10, gY - 164);
+            ctx.lineTo(mx + 22, gY - 175);
+            ctx.closePath();
+            ctx.fill();
+
+            // Lesser Ararat (Sis)
+            ctx.fillStyle = 'rgba(28, 22, 54, 0.72)';
+            ctx.beginPath();
+            ctx.moveTo(mx + 80, gY);
+            ctx.lineTo(mx + 220, gY - 175 - pulse * 4);
+            ctx.lineTo(mx + 370, gY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Snow Cap on Lesser Sis
+            ctx.fillStyle = 'rgba(255, 245, 238, 0.18)';
+            ctx.beginPath();
+            ctx.moveTo(mx + 220, gY - 175 - pulse * 4);
+            ctx.lineTo(mx + 182, gY - 128);
+            ctx.lineTo(mx + 215, gY - 122);
+            ctx.lineTo(mx + 258, gY - 128);
+            ctx.closePath();
+            ctx.fill();
+
+            // Khor Virap Monastery Silhouette in Foreground Foothill
+            const kx = mx - 135;
+            ctx.fillStyle = 'rgba(12, 8, 22, 0.85)';
+            ctx.fillRect(kx - 28, gY - 26, 56, 26);
+            ctx.fillRect(kx - 10, gY - 42, 20, 16);
+            // Conical Armenian Dome
+            ctx.beginPath();
+            ctx.moveTo(kx - 13, gY - 42);
+            ctx.lineTo(kx, gY - 60);
+            ctx.lineTo(kx + 13, gY - 42);
+            ctx.closePath();
+            ctx.fill();
+        };
+
+        drawMountainPair(0);
+        drawMountainPair(w + 500);
+    }
+
+    strokeArevakhach(ctx, r) {
+        for (let i = 0; i < 8; i++) {
+            const ang = (i * Math.PI) / 4;
+            ctx.save();
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(r * 0.45, -r * 0.55, r, -r * 0.25);
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    drawLevelObjects(ctx, lvl, pulse) {
+        const ts = this.tileSize;
+        for (const obj of lvl.objects) {
+            const sx = this.playerScreenX + (obj.x - this.player.x) * ts;
+            if (sx < -ts * 2 || sx > this.viewWidth + ts * 2) continue;
+            const sy = this.groundY - (obj.y + 1) * ts;
+
+            if (obj.type === 'block') {
+                // Carved Armenian Pink/Amber Tuff Stone Block
+                ctx.fillStyle = '#241429';
+                ctx.fillRect(sx + 1, sy + 1, ts - 2, ts - 2);
+                ctx.strokeStyle = '#F2A800';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(sx + 1.5, sy + 1.5, ts - 3, ts - 3);
+                // Khachkar geometric inner diamond
+                ctx.strokeStyle = 'rgba(217, 0, 18, 0.65)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(sx + ts / 2, sy + 6);
+                ctx.lineTo(sx + ts - 6, sy + ts / 2);
+                ctx.lineTo(sx + ts / 2, sy + ts - 6);
+                ctx.lineTo(sx + 6, sy + ts / 2);
+                ctx.closePath();
+                ctx.stroke();
+            } else if (obj.type === 'spike') {
+                // Armenian Volcanic Obsidian Spike
+                ctx.save();
+                ctx.shadowColor = '#D90012';
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = '#180c1c';
+                ctx.strokeStyle = '#ff2a3c';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(sx + 4, sy + ts - 1);
+                ctx.lineTo(sx + ts * 0.5, sy + 5);
+                ctx.lineTo(sx + ts - 4, sy + ts - 1);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            } else if (obj.type === 'pad_yellow' || obj.type === 'pad_pink') {
+                // Glowing Pomegranate (Նուռ) Jump Pad
+                const color = obj.type === 'pad_yellow' ? '#D90012' : '#F2A800';
+                ctx.save();
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 14 + pulse * 6;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(sx + ts * 0.5, sy + ts - 7, ts * 0.34, Math.PI, 0);
+                ctx.fill();
+                // Pomegranate crown
+                ctx.fillStyle = '#F2A800';
+                ctx.fillRect(sx + ts * 0.42, sy + ts - 22, ts * 0.16, 5);
+                ctx.restore();
+            } else if (obj.type === 'orb_yellow') {
+                // Golden Apricot / Arevakhach Mid-Air Jump Ring
+                const cx = sx + ts * 0.5;
+                const cy = sy + ts * 0.5;
+                const r = ts * (0.38 + pulse * 0.06);
+                ctx.save();
+                ctx.shadowColor = '#F2A800';
+                ctx.shadowBlur = 16;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#F2A800';
+                ctx.beginPath();
+                ctx.arc(cx, cy, r * 0.72, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            } else if (obj.type === 'portal_ship' || obj.type === 'portal_cube') {
+                const isShip = obj.type === 'portal_ship';
+                const color = isShip ? '#D90012' : '#0055D4';
+                const cx = sx + ts * 0.5;
+                const cy = sy - ts * 0.3;
+                ctx.save();
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 18;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, ts * 0.45, ts * 1.35, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#F2A800';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, ts * 0.28, ts * 1.1, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // ARMENIAN EMBLEM ICON & SHIP RENDERING (USED IN GAME & GARAGE PREVIEW)
+    // ------------------------------------------------------------------------
+    drawCubeIcon(ctx, size, iconId, primary, secondary) {
+        const half = size / 2;
+        ctx.fillStyle = primary;
+        ctx.strokeStyle = '#06060e';
+        ctx.lineWidth = 2.5;
+
+        // Rounded outer square
+        ctx.beginPath();
+        ctx.roundRect(-half, -half, size, size, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner decorative Armenian emblems
+        ctx.fillStyle = secondary;
+        ctx.strokeStyle = secondary;
+        if (iconId === 0) {
+            // Arevakhach Eternity Wheel
+            ctx.lineWidth = 2.6;
+            this.strokeArevakhach(ctx, half * 0.68);
+        } else if (iconId === 1) {
+            // Armenian Pomegranate Emblem
+            ctx.beginPath();
+            ctx.arc(0, half * 0.08, half * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-half * 0.24, -half * 0.34);
+            ctx.lineTo(-half * 0.12, -half * 0.56);
+            ctx.lineTo(0, -half * 0.4);
+            ctx.lineTo(half * 0.12, -half * 0.56);
+            ctx.lineTo(half * 0.24, -half * 0.34);
+            ctx.closePath();
+            ctx.fill();
+        } else if (iconId === 2) {
+            // Twin Peaks Mount Ararat
+            ctx.beginPath();
+            ctx.moveTo(-half * 0.72, half * 0.48);
+            ctx.lineTo(-half * 0.18, -half * 0.48);
+            ctx.lineTo(half * 0.22, half * 0.15);
+            ctx.lineTo(half * 0.44, -half * 0.22);
+            ctx.lineTo(half * 0.76, half * 0.48);
+            ctx.closePath();
+            ctx.fill();
+        } else if (iconId === 3) {
+            // Khachkar 8-Point Star
+            ctx.fillRect(-half * 0.46, -half * 0.46, size * 0.46, size * 0.46);
+            ctx.save();
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(-half * 0.46, -half * 0.46, size * 0.46, size * 0.46);
+            ctx.restore();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 0, half * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            // Armenian Tricolor Visor
+            const h3 = (size * 0.56) / 3;
+            const topY = -size * 0.28;
+            ctx.fillStyle = '#D90012';
+            ctx.fillRect(-half * 0.65, topY, size * 0.65, h3);
+            ctx.fillStyle = '#0033A0';
+            ctx.fillRect(-half * 0.65, topY + h3, size * 0.65, h3);
+            ctx.fillStyle = '#F2A800';
+            ctx.fillRect(-half * 0.65, topY + h3 * 2, size * 0.65, h3);
+        }
+    }
+
+    drawShipIcon(ctx, size, iconId, primary, secondary) {
+        const half = size / 2;
+        // Rocket Jet Flame
+        ctx.fillStyle = '#F2A800';
+        ctx.beginPath();
+        ctx.moveTo(-half * 0.9, -half * 0.2);
+        ctx.lineTo(-half * 1.45 - Math.random() * 8, 0);
+        ctx.lineTo(-half * 0.9, half * 0.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ship Hull
+        ctx.fillStyle = secondary;
+        ctx.strokeStyle = '#06060e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-half * 0.95, half * 0.15);
+        ctx.lineTo(half * 1.15, half * 0.25);
+        ctx.lineTo(half * 0.7, half * 0.68);
+        ctx.lineTo(-half * 0.75, half * 0.68);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Mini Cube Pilot inside Cockpit
+        ctx.save();
+        ctx.translate(-half * 0.05, -half * 0.12);
+        this.drawCubeIcon(ctx, size * 0.56, iconId, primary, secondary);
+        ctx.restore();
+    }
+
+    // ------------------------------------------------------------------------
+    // UI & CUSTOMIZATION MODALS
+    // ------------------------------------------------------------------------
+    renderUIState() {
+        const lvl = LEVELS[this.currentLevelIdx];
+        document.getElementById('menu-selected-level').textContent = `${lvl.id + 1}. ${lvl.name}`;
+        document.getElementById('menu-selected-best').textContent = `BEST: ${this.saveData.bestProgress[this.currentLevelIdx]}%`;
+    }
+
+    populateLevelsModal() {
+        const container = document.getElementById('levels-list');
+        container.innerHTML = '';
+        LEVELS.forEach((lvl, idx) => {
+            const best = this.saveData.bestProgress[idx] || 0;
+            const pBest = this.saveData.practiceBest[idx] || 0;
+            const isSelected = idx === this.currentLevelIdx;
+
+            const card = document.createElement('div');
+            card.className = `p-4 rounded-2xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                isSelected
+                    ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(242,168,0,0.3)]'
+                    : 'bg-white/5 border-white/10 hover:border-white/30'
+            }`;
+
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="font-orbitron text-base sm:text-lg font-bold text-white">${idx + 1}. ${lvl.name}</span>
+                        <span class="text-xs font-orbitron px-2 py-0.5 rounded-md bg-white/10 text-amber-300">${lvl.difficulty}</span>
+                    </div>
+                    <div class="mt-2 flex items-center gap-4 text-xs font-orbitron">
+                        <span class="text-emerald-300">NORMAL: ${best}%</span>
+                        <span class="text-sky-300">PRACTICE: ${pBest}%</span>
+                    </div>
+                </div>
+                <button class="neon-btn px-4 py-2 rounded-xl font-orbitron text-xs font-bold text-white self-start sm:self-center">
+                    PLAY REGION
+                </button>
+            `;
+
+            card.onclick = () => {
+                this.currentLevelIdx = idx;
+                this.practiceMode = document.getElementById('toggle-practice').checked;
+                this.attempt = 1;
+                this.checkpoints = [];
+                this.startLevel(idx);
+            };
+            container.appendChild(card);
+        });
+    }
+
+    populateGarageModal() {
+        const colors = [
+            '#D90012', '#0033A0', '#F2A800', '#e11d48', '#10b981',
+            '#38bdf8', '#fb923c', '#a855f7', '#ffffff', '#f43f5e'
+        ];
+
+        // Icon Grid
+        const iconGrid = document.getElementById('icon-grid');
+        iconGrid.innerHTML = '';
+        for (let i = 0; i < 5; i++) {
+            const btn = document.createElement('button');
+            btn.className = `p-2 rounded-xl border flex items-center justify-center bg-black/50 transition-all ${
+                this.saveData.iconId === i ? 'border-amber-400 scale-105 shadow-[0_0_12px_rgba(242,168,0,0.5)]' : 'border-white/15 hover:border-white/40'
+            }`;
+            const miniCanvas = document.createElement('canvas');
+            miniCanvas.width = 44;
+            miniCanvas.height = 44;
+            const mCtx = miniCanvas.getContext('2d');
+            mCtx.translate(22, 22);
+            this.drawCubeIcon(mCtx, 34, i, this.saveData.primaryColor, this.saveData.secondaryColor);
+            btn.appendChild(miniCanvas);
+
+            btn.onclick = () => {
+                this.saveData.iconId = i;
+                this.saveProgress();
+                this.populateGarageModal();
+                this.updateGaragePreviews();
+            };
+            iconGrid.appendChild(btn);
+        }
+
+        // Primary Swatches
+        const primDiv = document.getElementById('primary-colors');
+        primDiv.innerHTML = '';
+        colors.forEach(c => {
+            const sw = document.createElement('button');
+            sw.className = `w-7 h-7 rounded-lg border border-black/40 transition-transform ${this.saveData.primaryColor === c ? 'swatch-active' : ''}`;
+            sw.style.backgroundColor = c;
+            sw.onclick = () => {
+                this.saveData.primaryColor = c;
+                this.saveProgress();
+                this.populateGarageModal();
+                this.updateGaragePreviews();
+            };
+            primDiv.appendChild(sw);
+        });
+
+        // Secondary Swatches
+        const secDiv = document.getElementById('secondary-colors');
+        secDiv.innerHTML = '';
+        colors.forEach(c => {
+            const sw = document.createElement('button');
+            sw.className = `w-7 h-7 rounded-lg border border-black/40 transition-transform ${this.saveData.secondaryColor === c ? 'swatch-active' : ''}`;
+            sw.style.backgroundColor = c;
+            sw.onclick = () => {
+                this.saveData.secondaryColor = c;
+                this.saveProgress();
+                this.populateGarageModal();
+                this.updateGaragePreviews();
+            };
+            secDiv.appendChild(sw);
+        });
+    }
+
+    updateGaragePreviews() {
+        const cCanvas = document.getElementById('previewCubeCanvas');
+        const cCtx = cCanvas.getContext('2d');
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        cCtx.save();
+        cCtx.translate(cCanvas.width / 2, cCanvas.height / 2);
+        this.drawCubeIcon(cCtx, 48, this.saveData.iconId, this.saveData.primaryColor, this.saveData.secondaryColor);
+        cCtx.restore();
+
+        const sCanvas = document.getElementById('previewShipCanvas');
+        const sCtx = sCanvas.getContext('2d');
+        sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+        sCtx.save();
+        sCtx.translate(sCanvas.width / 2 + 4, sCanvas.height / 2 + 4);
+        this.drawShipIcon(sCtx, 46, this.saveData.iconId, this.saveData.primaryColor, this.saveData.secondaryColor);
+        sCtx.restore();
+    }
+
+    // ------------------------------------------------------------------------
+    // MAIN ANIMATION LOOP
+    // ------------------------------------------------------------------------
+    loop(now) {
+        const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+        this.lastTime = now;
+
+        this.update(dt);
+        this.draw();
+
+        requestAnimationFrame((t) => this.loop(t));
+    }
+}
+
+// Launch Game on Window Load
+window.onload = function () {
+    window.hayastanDash = new HayastanDashGame();
+};
+</script>
+</body>
+</html>

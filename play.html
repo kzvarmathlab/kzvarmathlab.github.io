@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-root="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play - Kingdom of Cilician Armenia</title>
 <meta name="theme-color" content="#3a0a22">
+<script>if(/[?&]lang=hy(&|$)/.test(location.search))document.documentElement.lang="hy"</script>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -18,6 +19,7 @@
     <p id="gs">Loading the game&hellip;</p>
   </div>
   <div class="pb-right">
+    <a class="pb-link pb-lang" id="gamelang" href="play.html" hidden></a>
     <a class="pb-link" id="direct" href="index.html" target="_blank" rel="noopener" hidden>Open game directly</a>
     <button class="pb-btn" id="fs" type="button" hidden aria-label="Fullscreen">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span class="lbl">Fullscreen</span>

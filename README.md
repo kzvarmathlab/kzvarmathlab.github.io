@@ -15,9 +15,10 @@ A game arcade for the Grade 7 and Grade 8 Armath students at KZV Armenian School
     {
       "id": "my-game",
       "title": "My Game Title",
-      "students": "Firstname L., Firstname L.",
-      "grade": 7,
+      "students": "Firstname",
       "description": "One sentence that tells players what the game is about.",
+      "title_hy": "Խաղին անունը",
+      "description_hy": "Նախադասութիւն մը, որ կը բացատրէ թէ ինչի մասին է խաղը։",
       "path": "games/my-game/index.html",
       "thumb": "games/my-game/thumb.png"
     }
@@ -26,11 +27,17 @@ A game arcade for the Grade 7 and Grade 8 Armath students at KZV Armenian School
 ```
 
 - `id` must match the folder name.
-- `students`: first name and last initial only, for example "Firstname L."
-- `grade` is 7 or 8.
+- `students`: first name only (or first name and last initial), for example "Firstname". It is optional; leave it out and no credit line is shown.
+- `grade` is 7 or 8, and it is optional. A game with no grade shows no grade label and appears only under "All". If none of the games has a grade, the Grade 7 / Grade 8 buttons are hidden.
+- `path_hy` is optional. If a game also exists as an Armenian version, add its file (for example `games/my-game/index-hy.html`) here. On the Armenian pages that version opens; the English card shows a small "Also in Armenian" link; and the play page gets a small English / Հայերէն switch. Games without `path_hy` open in English on the Armenian pages and carry a small "English" tag on their card.
+- `title_hy` and `description_hy` are optional. If you add them, the Armenian pages show the Armenian title and description; if you leave them out, the English ones are shown on both versions.
 - `thumb` is optional. If you add a screenshot called `thumb.png` to the game's folder, it shows on the card (a 4:3 or 16:10 picture looks best). If you leave `thumb` out, the card gets a handsome heraldic crest with the game's initials instead.
 
 That is all. The game appears on the home page, with Grade filters and search working automatically. To remove a game, delete its entry from `games.json` (and its folder if you like).
+
+## The Armenian version
+
+The arcade also has a Western Armenian version (classical spelling) at `hy/index.html`, reachable from the "English | Հայերէն" switch in the header of every home page. The play page switches to Armenian when its link ends in `&lang=hy`, which the Armenian home page does automatically. Game titles and student credits come from `games.json` unchanged, so you do nothing extra when you add a game. Only the optional `title_hy`, `description_hy` and `path_hy` fields above change what the Armenian pages show.
 
 ## Test it on your own computer
 
@@ -57,7 +64,8 @@ GitHub Pages on a free account is public, so keep student credits to first name 
 ## What is in this folder
 
 - `index.html`: the home page
-- `play.html`: the full-screen play page that opens each game
+- `hy/index.html`: the Armenian home page
+- `play.html`: the full-screen play page that opens each game (English and Armenian)
 - `games/games.json`: the list of games (starts empty)
 - `games/<id>/`: one folder per game
 - `assets/`: styles, scripts, fonts and artwork

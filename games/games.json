@@ -1,3 +1,42 @@
 {
-  "games": []
+  "games": [
+    {
+      "id": "hayastan-dash",
+      "title": "Hayastan Dash",
+      "students": "Mary",
+      "description": "Jump and fly through Armenian landscapes to a duduk-and-electro beat in this rhythm platformer, with a practice mode and a garage for your own emblem.",
+      "description_hy": "Ցատկեցէք եւ թռչեցէք հայկական բնանկարներու մէջ՝ տուտուկ-էլեկտրոնային կշռոյթին հետ։ Խաղը ունի փորձի ռեժիմ՝ ստուգակէտերով, եւ կը թոյլատրէ ընտրել ձեր հայկական խորհրդանիշը։",
+      "path": "games/hayastan-dash/index.html",
+      "thumb": "games/hayastan-dash/thumb.png"
+    },
+    {
+      "id": "siege-of-sis",
+      "title": "Siege of Sis: 1374–1375",
+      "students": "Carina",
+      "description": "As young King Levon V, pick a weekly order to keep Sis fed and its defenders brave through 20 winter weeks of the Mamluk siege.",
+      "description_hy": "Երիտասարդ Լեւոն Ե. թագաւորին դերով, ամէն շաբաթ հրաման մը ընտրեցէք՝ Սիսի ամրոցին պարենը եւ ոգին պահելու համար մամլուքներու պաշարումին քսան ձմեռնային շաբաթներուն։",
+      "path": "games/siege-of-sis/index.html",
+      "thumb": "games/siege-of-sis/thumb.png"
+    },
+    {
+      "id": "last-winter-of-sis",
+      "title": "The Last Winter of Sis",
+      "students": "Gayane",
+      "description": "Hold Sis through 20 turns of the Mamluk siege as King Levon V, choosing one royal decree a turn to keep your grain, silver and morale above zero.",
+      "description_hy": "Լեւոն Ե. թագաւորին դերով պահեցէք Սիսը մամլուքներու պաշարումին քսան հերթերուն, ամէն հերթի մէկ հրաման ընտրելով, որպէսզի ձեր հացահատիկը, արծաթը եւ բարոյականը զրոյէն վեր մնան։",
+      "path": "games/last-winter-of-sis/index.html",
+      "thumb": "games/last-winter-of-sis/thumb.png"
+    },
+    {
+      "id": "defenders-of-cilicia",
+      "title": "Defenders of Cilicia: 1337",
+      "title_hy": "Կիլիկիայի Պաշտպանները. 1337",
+      "students": "Liora",
+      "description": "As King Levon IV in 1337, build watchtowers and trebuchets to escort grain caravans through the Taurus passes to Sis.",
+      "description_hy": "1337-ին Լեւոն Դ. թագաւորին դերով, դիտաշտարակներ եւ քարաձիգներ կառուցեցէք եւ հացահատիկի քարավանները Տաւրոսի լեռնանցքներէն Սիս հասցուցէք։",
+      "path": "games/defenders-of-cilicia/index.html",
+      "path_hy": "games/defenders-of-cilicia/index-hy.html",
+      "thumb": "games/defenders-of-cilicia/thumb.png"
+    }
+  ]
 }

@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Defenders of Cilicia: 1337 — Convoy & Fortress Defense</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment-bg: #f4ebd9;
+      --parchment-card: #fbf5e8;
+      --ink-dark: #1f160e;
+      --crimson: #8b1e24;
+      --gold: #d4a634;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #0e0906;
+      background-image: radial-gradient(circle at 50% 20%, #2b1d14 0%, #140d08 60%, #090503 100%);
+      color: var(--ink-dark);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-crimson { font-family: 'Crimson Text', Georgia, serif; }
+
+    .parchment-panel {
+      background-color: var(--parchment-bg);
+      background-image:
+        radial-gradient(rgba(139, 30, 36, 0.04) 1px, transparent 0),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(186, 150, 86, 0.18));
+      background-size: 18px 18px, 100% 100%;
+      border: 2px solid #9c7418;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 0 36px rgba(139, 108, 66, 0.22);
+    }
+
+    .parchment-card {
+      background-color: var(--parchment-card);
+      border: 1px solid #bfa378;
+      box-shadow: 0 3px 10px rgba(31, 22, 14, 0.09);
+    }
+
+    @keyframes floatSeal {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .seal-float { animation: floatSeal 4.2s ease-in-out infinite; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-1 { animation: eqBar 0.7s ease-in-out infinite; }
+    .eq-2 { animation: eqBar 0.55s ease-in-out 0.15s infinite; }
+    .eq-3 { animation: eqBar 0.8s ease-in-out 0.3s infinite; }
+
+    canvas {
+      display: block;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 flex flex-col items-center justify-center">
+
+  <!-- =======================================================================
+       1. ILLUMINATED TITLE SCREEN & CAMPAIGN LEVEL SELECT
+  ======================================================================== -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-[#0f0906]">
+    <canvas id="title-embers" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="relative z-10 w-full max-w-4xl parchment-panel rounded-2xl overflow-hidden my-auto border-2 border-[#d4a634]">
+      <!-- Top Gilded Bar with Live Soundtrack Indicator -->
+      <div class="bg-[#1b120c] text-[#f4ebd9] px-4 sm:px-6 py-3 border-b-2 border-[#d4a634] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-cinzel text-xs sm:text-sm tracking-[0.18em] uppercase text-[#d4a634] font-bold">
+            Armenian Kingdom of Cilicia &bull; 1337 AD
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Now-Playing Music Badge -->
+          <div id="title-music-badge" class="flex items-center gap-2 px-3 py-1 rounded-full bg-[#2a1c13] border border-[#9c7418] text-[11px] font-semibold text-[#f7dc81]">
+            <span class="flex items-end gap-[2px] h-3">
+              <span class="w-[2.5px] h-3 bg-[#d4a634] eq-1 origin-bottom"></span>
+              <span class="w-[2.5px] h-3 bg-[#d4a634] eq-2 origin-bottom"></span>
+              <span class="w-[2.5px] h-3 bg-[#d4a634] eq-3 origin-bottom"></span>
+            </span>
+            <span id="title-track-label">Crown of Sis (Royal Overture)</span>
+          </div>
+
+          <button onclick="toggleMute()" id="title-mute-btn" class="text-xs px-3 py-1 rounded-full bg-[#2a1c13] hover:bg-[#3b281c] text-[#f4ebd9] border border-[#d4a634]/70 transition cursor-pointer font-semibold">
+            Soundtrack: On
+          </button>
+
+          <button onclick="toggleGuideModal(true)" class="text-xs px-3 py-1 rounded-full bg-[#8b1e24] hover:bg-[#a6262d] text-[#f4ebd9] border border-[#d4a634] transition cursor-pointer font-semibold">
+            Rules &amp; History
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Hero Content -->
+      <div class="p-5 sm:p-8 text-center">
+        <!-- Royal Lion & Cross Medallion -->
+        <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 mb-3 seal-float">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_6px_14px_rgba(139,30,36,0.45)]">
+            <circle cx="60" cy="60" r="54" fill="#8b1e24" stroke="#d4a634" stroke-width="4"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#f7dc81" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <path d="M43 43 L46 31 L53 37 L60 28 L67 37 L74 31 L77 43 Z" fill="#f7dc81"/>
+            <path d="M57 47 H63 V57 H73 V63 H63 V77 H57 V63 H47 V57 H57 Z" fill="#f7dc81"/>
+            <circle cx="60" cy="60" r="3.5" fill="#8b1e24"/>
+          </svg>
+        </div>
+
+        <div class="inline-block px-3 py-0.5 rounded-full bg-[#8b1e24]/15 border border-[#8b1e24]/40 text-[#8b1e24] text-xs font-bold uppercase tracking-wider mb-1.5">
+          Reign of King Levon IV &bull; Treaty of 1337 Crisis
+        </div>
+
+        <h1 class="font-cinzel text-3xl sm:text-5xl font-black tracking-wide text-[#1f160e]">
+          DEFENDERS OF CILICIA
+        </h1>
+        <p class="font-cinzel text-sm sm:text-lg font-bold text-[#8b1e24] tracking-widest mt-0.5">
+          CONVOY &amp; FORTRESS DEFENSE &bull; 1337 AD
+        </p>
+
+        <p class="max-w-2xl mx-auto mt-3 font-crimson text-lg sm:text-xl text-[#1f160e] leading-snug">
+          Forced by the <strong>Treaty of 1337</strong> to cede the vital Mediterranean port of <strong>Ayas (Lajazzo)</strong>, King Levon IV must keep the royal capital of <strong>Sis</strong> supplied across rugged Taurus mountain passes and river bridges. Build watchtowers, command trebuchets, and escort golden grain caravans to safety!
+        </p>
+
+        <!-- 3 Campaign Level Cards -->
+        <div class="mt-6 text-left">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="font-cinzel text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1f160e]">
+              Select Historical Front (3 Campaign Stages)
+            </span>
+            <span class="text-xs text-[#594636] font-medium">Each stage features its own musical score</span>
+          </div>
+
+          <div id="level-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Launch Button -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="startCampaignLevel(selectedLevelIndex)" class="w-full sm:w-auto font-cinzel font-bold text-base sm:text-lg bg-gradient-to-b from-[#9e2229] to-[#73141a] hover:from-[#b52830] hover:to-[#8b1e24] text-[#f4ebd9] px-8 py-3.5 rounded-xl border-2 border-[#d4a634] shadow-[0_8px_24px_rgba(139,30,36,0.45)] transition transform hover:scale-[1.02] cursor-pointer">
+            Begin Campaign &mdash; Launch Battle &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       2. MAIN ACTIVE BATTLE & CONVOY DEFENSE ARENA
+  ======================================================================== -->
+  <div id="game-arena" class="hidden w-full max-w-7xl parchment-panel rounded-xl overflow-hidden flex flex-col">
+
+    <!-- TOP HUD BAR -->
+    <header class="bg-[#1e140d] text-[#f4ebd9] px-3 py-2.5 sm:px-5 border-b-2 border-[#d4a634] flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Level Menu Button + Title + Wave Badge -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="returnToTitle()" class="text-xs bg-[#2f2117] hover:bg-[#422f21] text-[#f7dc81] px-2.5 py-1.5 rounded-lg border border-[#9c7418] cursor-pointer font-semibold">
+          &larr; Levels
+        </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="hud-level-title" class="font-cinzel text-sm sm:text-base font-extrabold text-[#f4ebd9]">Level 1: The Cilician Gates</h2>
+            <span id="hud-wave-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#8b1e24] text-[#f4ebd9] border border-[#d4a634]/60">
+              Wave 1 / 3
+            </span>
+          </div>
+          <p id="hud-level-subtitle" class="text-[11px] text-[#d6c5a7] hidden sm:block">
+            Escort caravans from Lampron Fortress through the Taurus Pass to Sis.
+          </p>
+        </div>
+      </div>
+
+      <!-- Center: Live Resource Counters (Silver, Grain, Morale, Caravans) -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <!-- Silver Bezants -->
+        <div class="bg-[#120c08] border border-[#d4a634]/70 rounded-lg px-2.5 py-1 flex items-center gap-1.5" title="Silver Bezants: Spend to build & upgrade outposts.">
+          <span class="text-[#f7dc81] font-extrabold text-sm">&#9673;</span>
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-[#d6c5a7] font-bold">Silver</div>
+            <div id="hud-silver" class="font-cinzel text-xs sm:text-sm font-extrabold text-[#f7dc81]">150</div>
+          </div>
+        </div>
+
+        <!-- Grain Reserves -->
+        <div class="bg-[#120c08] border border-[#b88928]/70 rounded-lg px-2.5 py-1 flex items-center gap-1.5" title="Grain Reserves: Consumed to dispatch caravans; replenished when caravans arrive at Sis. Game over if Grain hits 0.">
+          <span class="text-[#e8c366] font-extrabold text-sm">&#10040;</span>
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-[#d6c5a7] font-bold">Grain</div>
+            <div id="hud-grain" class="font-cinzel text-xs sm:text-sm font-extrabold text-[#e8c366]">100</div>
+          </div>
+        </div>
+
+        <!-- Royal Morale -->
+        <div class="bg-[#120c08] border border-[#8b1e24] rounded-lg px-2.5 py-1 flex items-center gap-1.5" title="Royal Morale: Lost if raiders breach Sis or destroy a caravan. Game over if Morale hits 0.">
+          <span class="text-[#ff6b6b] font-extrabold text-sm">&#9829;</span>
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-[#d6c5a7] font-bold">Morale</div>
+            <div id="hud-morale" class="font-cinzel text-xs sm:text-sm font-extrabold text-[#ff6b6b]">100%</div>
+          </div>
+        </div>
+
+        <!-- Caravans Delivered -->
+        <div class="bg-[#120c08] border border-[#5e7329] rounded-lg px-2.5 py-1 flex items-center gap-1.5" title="Caravans Delivered safely to Sis to win the stage.">
+          <span class="text-[#8ce070] font-extrabold text-sm">&#9872;</span>
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-[#d6c5a7] font-bold">Caravans</div>
+            <div id="hud-caravans" class="font-cinzel text-xs sm:text-sm font-extrabold text-[#8ce070]">0 / 5</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Now-Playing Soundtrack Badge + Mute + Speed + Pause -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div id="hud-music-badge" title="Active Level Soundtrack" class="hidden md:flex items-center gap-2 bg-[#120c08] border border-[#9c7418] rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#f7dc81] transition-all">
+          <span class="flex items-end gap-[2px] h-3">
+            <span class="w-[2.5px] h-3 bg-[#d4a634] eq-1 origin-bottom"></span>
+            <span class="w-[2.5px] h-3 bg-[#d4a634] eq-2 origin-bottom"></span>
+            <span class="w-[2.5px] h-3 bg-[#d4a634] eq-3 origin-bottom"></span>
+          </span>
+          <span id="hud-track-label" class="max-w-[165px] truncate">Echoes of the Taurus Pass</span>
+        </div>
+
+        <button onclick="toggleMute()" id="hud-mute-btn" class="text-xs font-bold bg-[#2f2117] hover:bg-[#3f2d20] text-[#f4ebd9] px-2.5 py-1.5 rounded-lg border border-[#9c7418] cursor-pointer">
+          Music: On
+        </button>
+        <button onclick="toggleSpeed()" id="btn-speed" class="text-xs font-bold bg-[#2f2117] hover:bg-[#3f2d20] text-[#f4ebd9] px-2.5 py-1.5 rounded-lg border border-[#9c7418] cursor-pointer">
+          1x
+        </button>
+        <button onclick="togglePause()" id="btn-pause" class="text-xs font-bold bg-[#2f2117] hover:bg-[#3f2d20] text-[#f4ebd9] px-2.5 py-1.5 rounded-lg border border-[#9c7418] cursor-pointer">
+          Pause
+        </button>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE VECTOR BATTLEFIELD CANVAS -->
+    <div class="relative w-full bg-[#d8c7a3] border-b-2 border-[#9c7418]">
+      <canvas id="battle-canvas" class="w-full h-[380px] sm:h-[450px] md:h-[490px] cursor-pointer"></canvas>
+
+      <!-- Floating Tactical Banner -->
+      <div id="map-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-[#1e140d]/90 text-[#f4ebd9] px-4 py-1.5 rounded-full border border-[#d4a634] text-xs sm:text-sm font-cinzel font-bold shadow-lg text-center whitespace-nowrap">
+        Click any golden outpost slot to build defenses!
+      </div>
+
+      <!-- Call Next Wave Early Button -->
+      <button id="btn-next-wave" onclick="triggerNextWaveEarly()" class="hidden absolute bottom-3 right-3 font-cinzel font-bold text-xs sm:text-sm bg-[#8b1e24] hover:bg-[#a8242b] text-[#f4ebd9] px-4 py-2 rounded-xl border-2 border-[#d4a634] shadow-xl cursor-pointer transition transform hover:scale-105">
+        Launch Next Wave (+15 Silver) &rarr;
+      </button>
+
+      <!-- Outpost Build / Upgrade Popover Card -->
+      <div id="slot-popover" class="hidden absolute z-30 parchment-panel rounded-xl p-3 w-64 sm:w-72 shadow-2xl border-2 border-[#d4a634] animate-pop">
+        <div class="flex items-center justify-between border-b border-[#bfa378] pb-1.5 mb-2">
+          <span id="popover-title" class="font-cinzel text-xs sm:text-sm font-extrabold text-[#1f160e]">Outpost Slot</span>
+          <button onclick="closeSlotPopover()" class="text-xs font-bold text-[#8b1e24] hover:underline cursor-pointer px-1">Close &times;</button>
+        </div>
+        <div id="popover-body" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM TACTICAL BAR: ROYAL POWERS + DISPATCH CARAVAN + GUIDE -->
+    <footer class="bg-[#e6d7b9] px-3 py-3 sm:px-5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+      <!-- Royal Powers & Caravan Dispatch (7 cols) -->
+      <div class="lg:col-span-7 flex flex-wrap items-center gap-2">
+        <!-- Power 1: Volley of Arrows -->
+        <button id="power-volley" onclick="activateVolleyTargeting()" class="flex-1 min-w-[155px] parchment-card hover:bg-[#f0e2c6] rounded-xl px-3 py-2 border-2 border-[#8b1e24] text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-cinzel font-bold text-xs text-[#8b1e24]">Volley of Arrows</span>
+            <span id="volley-cd-text" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#8b1e24] text-white">READY</span>
+          </div>
+          <p class="text-[10px] text-[#594636] leading-tight mt-0.5">Click map to strike raider bands.</p>
+        </button>
+
+        <!-- Power 2: Royal Horn Rally -->
+        <button id="power-horn" onclick="triggerRoyalHorn()" class="flex-1 min-w-[155px] parchment-card hover:bg-[#f0e2c6] rounded-xl px-3 py-2 border-2 border-[#285675] text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-cinzel font-bold text-xs text-[#285675]">Royal Horn Rally</span>
+            <span id="horn-cd-text" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#285675] text-white">READY</span>
+          </div>
+          <p class="text-[10px] text-[#594636] leading-tight mt-0.5">+50% caravan speed &amp; +10% Morale.</p>
+        </button>
+
+        <!-- Power 3: Dispatch Caravan Now -->
+        <button id="power-dispatch" onclick="manualDispatchCaravan()" class="flex-1 min-w-[165px] parchment-card hover:bg-[#f0e2c6] rounded-xl px-3 py-2 border-2 border-[#5e7329] text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-cinzel font-bold text-xs text-[#455719]">Dispatch Caravan</span>
+            <span id="dispatch-cd-text" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#455719] text-white">-15 GRAIN</span>
+          </div>
+          <p class="text-[10px] text-[#594636] leading-tight mt-0.5">Send extra convoy (+35g &amp; +25 Grain on arrival).</p>
+        </button>
+      </div>
+
+      <!-- Outpost Legend & Chronicle Ticker (5 cols) -->
+      <div class="lg:col-span-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#fbf5e8] px-3 py-2 rounded-xl border border-[#bfa378]">
+        <div class="text-[11px] text-[#594636] leading-snug">
+          <strong class="text-[#285675]">Watchtower (50g)</strong> &bull;
+          <strong class="text-[#8b1e24]">Trebuchet (80g)</strong> &bull;
+          <strong class="text-[#455719]">Supply Depot (65g)</strong>
+        </div>
+        <div id="live-ticker" class="text-[11px] font-semibold text-[#8b1e24] bg-[#8b1e24]/10 px-2.5 py-1 rounded-lg border border-[#8b1e24]/25 shrink-0 max-w-full sm:max-w-[195px] truncate">
+          Guard the road to Sis!
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       3. HISTORICAL EVENT CARD MODAL (1337 AD DISPATCHES)
+  ======================================================================== -->
+  <div id="event-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="parchment-panel max-w-lg w-full rounded-xl overflow-hidden animate-pop border-2 border-[#d4a634]">
+      <div class="bg-[#8b1e24] text-[#f4ebd9] px-5 py-3 border-b border-[#d4a634] flex items-center justify-between">
+        <span class="text-xs uppercase tracking-widest font-bold text-[#f7dc81]">Royal Dispatch &bull; Cilicia 1337 AD</span>
+        <span class="text-xs bg-black/30 px-2 py-0.5 rounded font-semibold">Battle Paused</span>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <h3 id="event-title" class="font-cinzel text-xl sm:text-2xl font-bold text-center text-[#1f160e]">
+          Historical Event
+        </h3>
+        <p id="event-desc" class="font-crimson text-lg sm:text-xl text-[#1f160e] leading-relaxed bg-[#fbf5e8] p-4 rounded-lg border border-[#bfa378]">
+          Description.
+        </p>
+        <div id="event-choices" class="flex flex-col gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       4. VICTORY / DEFEAT REPORT MODAL
+  ======================================================================== -->
+  <div id="end-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="parchment-panel max-w-md w-full rounded-xl overflow-hidden animate-pop border-2 border-[#d4a634] text-center">
+      <div id="end-banner" class="bg-[#1f4734] text-[#f4ebd9] px-5 py-4 border-b-2 border-[#d4a634]">
+        <div class="text-xs uppercase tracking-widest text-[#f7dc81] font-bold">Royal Chronicle Report</div>
+        <h2 id="end-title" class="font-cinzel text-2xl sm:text-3xl font-extrabold mt-0.5">Victory!</h2>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="end-stars" class="text-3xl tracking-widest text-[#d4a634] drop-shadow">&#9733;&#9733;&#9733;</div>
+        <p id="end-summary" class="font-crimson text-lg text-[#1f160e] leading-relaxed">Summary.</p>
+        <div class="grid grid-cols-3 gap-2 bg-[#e6d7b9] p-3 rounded-lg border border-[#bfa378] text-xs font-bold">
+          <div>Caravans: <span id="end-caravans" class="text-[#235937] text-sm block font-cinzel">5/5</span></div>
+          <div>Grain: <span id="end-grain" class="text-[#8a6314] text-sm block font-cinzel">100</span></div>
+          <div>Morale: <span id="end-morale" class="text-[#8b1e24] text-sm block font-cinzel">100%</span></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-next-level" onclick="launchNextLevel()" class="font-cinzel font-bold bg-[#8b1e24] hover:bg-[#a6262d] text-[#f4ebd9] px-6 py-3 rounded-xl border border-[#d4a634] shadow-lg cursor-pointer">
+            Next Stage &rarr;
+          </button>
+          <button onclick="startCampaignLevel(currentLevelIdx)" class="font-cinzel font-bold bg-[#1f160e] hover:bg-[#362618] text-[#f4ebd9] px-5 py-3 rounded-xl border border-[#9c7418] cursor-pointer">
+            Replay Stage
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       5. HISTORICAL & TACTICAL GUIDE MODAL
+  ======================================================================== -->
+  <div id="howto-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="parchment-panel max-w-xl w-full rounded-xl overflow-hidden animate-pop border-2 border-[#d4a634]">
+      <div class="bg-[#1e140d] text-[#f4ebd9] px-5 py-3.5 border-b-2 border-[#d4a634] flex items-center justify-between">
+        <h3 class="font-cinzel text-lg font-bold text-[#f7dc81]">Cilicia 1337 AD &mdash; Royal War-Room Guide</h3>
+        <button onclick="toggleGuideModal(false)" class="text-xs px-2.5 py-1 rounded border border-[#9c7418] text-[#f4ebd9] cursor-pointer">Close &times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm text-[#1f160e] leading-relaxed max-h-[75vh] overflow-y-auto">
+        <p>
+          <strong>Historical Context (King Levon IV, 1337 AD):</strong> Following Mamluk Sultan Al-Nasir Muhammad's invasion of Cilicia, the <strong>Treaty of 1337</strong> forced King Levon IV to cede the vital port of <strong>Ayas (Lajazzo)</strong> and all territories east of the Ceyhan River. Cut off from Ayas's customs duties, Cilicia relies on mountain passes from <strong>Lampron</strong> and coastal landings at <strong>Corycus</strong> and <strong>Tarsus</strong> to sustain the capital of <strong>Sis</strong>.
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Win &amp; Loss Conditions:</strong> Clear all waves and escort the target number of golden supply caravans to <strong>Sis</strong> to win. You lose if <strong>Royal Morale</strong> drops to 0% or <strong>Grain Reserves</strong> run out.</li>
+          <li><strong>Build &amp; Upgrade Outposts (up to Tier 3):</strong> Click any golden slot along the roads:
+            <br>&bull; <em>Cilician Watchtower (50 Silver):</em> Rapid single-target arrow volleys.
+            <br>&bull; <em>Taurus Trebuchet (80 Silver):</em> Heavy area-of-effect boulders that crush armored vanguard banners.
+            <br>&bull; <em>Royal Supply Depot (65 Silver):</em> Heals nearby caravans and generates periodic Silver.
+          </li>
+          <li><strong>Royal Powers &amp; Dispatch:</strong> Use <em>Volley of Arrows</em> to strike any spot on the map, <em>Royal Horn Rally</em> to accelerate caravans and restore Morale, or <em>Dispatch Caravan</em> to send an extra convoy when Grain allows.</li>
+        </ul>
+        <div class="pt-2 text-right">
+          <button onclick="toggleGuideModal(false)" class="font-cinzel font-bold bg-[#8b1e24] text-[#f4ebd9] px-5 py-2 rounded-lg border border-[#d4a634] cursor-pointer">
+            Return to War Room
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       6. GAME ENGINE: PROCEDURAL MEDIEVAL SOUNDTRACK + VECTOR SIMULATION
+  ======================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // A. PROCEDURAL WEB AUDIO API MEDIEVAL SOUNDTRACK ENGINE
+    // -----------------------------------------------------------------------
+    let audioCtx = null;
+    let masterGain = null;
+    let isMuted = false;
+    let audioUnlocked = false;
+    let activeTrackKey = "menu";
+    let stepIndex = 0;
+    let schedulerTimer = null;
+
+    const NOTE_FREQS = {
+      D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54,
+      C3: 130.81, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.00,
+      G3: 196.00, Gs3: 207.65, A3: 220.00, Bb3: 233.08, B3: 246.94,
+      C4: 261.63, Cs4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23,
+      Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+      C5: 523.25, Cs5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46,
+      Fs5: 739.99, G5: 783.99, A5: 880.00
+    };
+
+    const SOUNDTRACK_THEMES = {
+      // Menu Theme: D Dorian, 90 BPM
+      menu: {
+        name: "Crown of Sis (Royal Overture)",
+        bpm: 90,
+        oud:   ["D4", null, "A4", "G4", "F4", "E4", "D4", null, "C4", "D4", "F4", "E4", "D4", null, "A3", null],
+        harp:  ["D3", "A3", "D4", "A3", "C3", "G3", "C4", "G3", "Bb2", "F3", "Bb3", "F3", "A2", "E3", "A3", "E3"],
+        duduk: ["D4", null, null, null, null, null, null, null, "A4", null, null, null, "G4", null, "F4", null],
+        drum:  ["boom", null, null, null, "tak", null, null, null, "boom", null, null, null, "tak", null, "tak", null]
+      },
+      // Level 1 Theme: A Dorian highland march, 110 BPM
+      level0: {
+        name: "Echoes of the Taurus Pass",
+        bpm: 110,
+        oud:   ["A4", "E4", "A4", "B4", "C5", "B4", "A4", "G4", "Fs4", "G4", "A4", "E4", "Fs4", "D4", "E4", null],
+        harp:  ["A2", "E3", "A3", "E3", "G2", "D3", "G3", "D3", "D3", "A3", "D4", "A3", "E3", "B3", "E4", "B3"],
+        duduk: ["A4", null, null, null, "C5", null, "B4", null, "A4", null, null, null, "E4", null, null, null],
+        drum:  ["boom", null, "tak", null, "boom", null, "tak", "tak", "boom", null, "tak", null, "boom", "boom", "tak", null]
+      },
+      // Level 2 Theme: E Hijaz/Phrygian coastal rhythm, 122 BPM
+      level1: {
+        name: "Tides of the Cydnus",
+        bpm: 122,
+        oud:   ["E4", "F4", "Gs4", "A4", "B4", "C5", "B4", "Gs4", "A4", "Gs4", "F4", "E4", "F4", "Gs4", "E4", null],
+        harp:  ["E2", "B2", "E3", "Gs3", "F2", "C3", "F3", "A3", "E2", "B2", "E3", "Gs3", "D3", "A3", "E3", "B3"],
+        duduk: ["B4", null, null, "C5", "B4", null, "Gs4", null, "A4", null, "F4", null, "E4", null, null, null],
+        drum:  ["boom", null, "tak", "boom", "tak", null, "boom", "tak", "boom", null, "tak", "boom", "tak", "tak", "boom", "tak"]
+      },
+      // Level 3 Theme: D Harmonic Minor dramatic theme, 134 BPM
+      level2: {
+        name: "Siege Beneath the Snow",
+        bpm: 134,
+        oud:   ["D4", "D4", "A4", "Bb4", "A4", "G4", "F4", "E4", "D4", "F4", "A4", "Cs5", "D5", "Bb4", "A4", "G4"],
+        harp:  ["D2", "A2", "D3", "F3", "Bb2", "F3", "Bb3", "D4", "G2", "D3", "G3", "Bb3", "A2", "E3", "A3", "Cs4"],
+        duduk: ["D5", null, null, null, "A4", null, "Bb4", null, "G4", null, "F4", null, "E4", null, "Cs4", null],
+        drum:  ["boom", "tak", "boom", "tak", "boom", "boom", "tak", "tak", "boom", "tak", "boom", "tak", "boom", "boom", "tak", "boom"]
+      }
+    };
+
+    function initAndUnlockAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(isMuted ? 0 : 0.44, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        if (!audioUnlocked) {
+          audioUnlocked = true;
+          startMusicSequencer();
+        }
+      } catch (err) {
+        // Ignore if browser blocks audio before gesture
+      }
+    }
+
+    // Unlock audio automatically on the very first click or keydown anywhere
+    document.addEventListener("pointerdown", initAndUnlockAudio, { once: false });
+    document.addEventListener("keydown", initAndUnlockAudio, { once: false });
+
+    function toggleMute() {
+      initAndUnlockAudio();
+      isMuted = !isMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.44, audioCtx.currentTime, 0.04);
+      }
+      const tBtn = document.getElementById("title-mute-btn");
+      const hBtn = document.getElementById("hud-mute-btn");
+      if (tBtn) tBtn.textContent = isMuted ? "Soundtrack: Muted" : "Soundtrack: On";
+      if (hBtn) hBtn.textContent = isMuted ? "Music: Off" : "Music: On";
+    }
+
+    function switchSoundtrack(trackKey) {
+      if (!SOUNDTRACK_THEMES[trackKey]) return;
+      const changed = activeTrackKey !== trackKey;
+      activeTrackKey = trackKey;
+      if (changed) stepIndex = 0;
+
+      const label = SOUNDTRACK_THEMES[trackKey].name;
+      const tLabel = document.getElementById("title-track-label");
+      const hLabel = document.getElementById("hud-track-label");
+      const hBadge = document.getElementById("hud-music-badge");
+
+      if (tLabel) tLabel.textContent = label;
+      if (hLabel) hLabel.textContent = label;
+
+      if (hBadge && changed) {
+        hBadge.classList.add("ring-2", "ring-[#d4a634]");
+        setTimeout(() => hBadge.classList.remove("ring-2", "ring-[#d4a634]"), 1200);
+      }
+    }
+
+    function startMusicSequencer() {
+      if (schedulerTimer) clearTimeout(schedulerTimer);
+
+      const loop = () => {
+        const theme = SOUNDTRACK_THEMES[activeTrackKey] || SOUNDTRACK_THEMES.menu;
+        const sixteenthSec = (60 / theme.bpm) / 2;
+
+        const isBattlePaused = game && !game.over && game.paused;
+        if (audioCtx && audioCtx.state === "running" && !isMuted && !isBattlePaused) {
+          playSequencerStep(theme, stepIndex, sixteenthSec);
+          stepIndex = (stepIndex + 1) % 16;
+        }
+
+        schedulerTimer = setTimeout(loop, sixteenthSec * 1000);
+      };
+
+      loop();
+    }
+
+    function playSequencerStep(theme, step, stepDur) {
+      const now = audioCtx.currentTime;
+
+      // 1. Plucked Oud / Lute Lead
+      const oudNote = theme.oud[step];
+      if (oudNote && NOTE_FREQS[oudNote]) {
+        synthOud(NOTE_FREQS[oudNote], now, stepDur * 1.5, 0.14);
+      }
+
+      // 2. Harp Arpeggio Bass
+      const harpNote = theme.harp[step];
+      if (harpNote && NOTE_FREQS[harpNote]) {
+        synthHarp(NOTE_FREQS[harpNote], now, stepDur * 1.65, 0.095);
+      }
+
+      // 3. Warm Duduk / Bowed String Counter-Melody with Vibrato
+      const dudukNote = theme.duduk[step];
+      if (dudukNote && NOTE_FREQS[dudukNote]) {
+        synthDuduk(NOTE_FREQS[dudukNote], now, stepDur * 3.5, 0.085);
+      }
+
+      // 4. Soft Frame Drum Percussion
+      const drumHit = theme.drum[step];
+      if (drumHit) {
+        synthDrum(drumHit, now);
+      }
+    }
+
+    function synthOud(freq, t, dur, vol) {
+      const osc = audioCtx.createOscillator();
+      const harmonic = audioCtx.createOscillator();
+      const harmGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      const env = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+
+      harmonic.type = "sine";
+      harmonic.frequency.setValueAtTime(freq * 2, t);
+      harmGain.gain.setValueAtTime(0.24, t);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(freq * 4.5, t);
+      filter.frequency.exponentialRampToValueAtTime(freq * 1.25, t + dur);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc.connect(filter);
+      harmonic.connect(harmGain);
+      harmGain.connect(filter);
+      filter.connect(env);
+      env.connect(masterGain);
+
+      osc.start(t);
+      harmonic.start(t);
+      osc.stop(t + dur + 0.03);
+      harmonic.stop(t + dur + 0.03);
+    }
+
+    function synthHarp(freq, t, dur, vol) {
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(t);
+      osc.stop(t + dur + 0.03);
+    }
+
+    function synthDuduk(freq, t, dur, vol) {
+      const osc = audioCtx.createOscillator();
+      const vibrato = audioCtx.createOscillator();
+      const vibDepth = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      const env = audioCtx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, t);
+
+      vibrato.type = "sine";
+      vibrato.frequency.setValueAtTime(5.2, t);
+      vibDepth.gain.setValueAtTime(3.2, t);
+      vibrato.connect(vibDepth);
+      vibDepth.connect(osc.frequency);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(900, t);
+      filter.Q.setValueAtTime(1.8, t);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(vol, t + 0.14);
+      env.gain.setValueAtTime(vol * 0.9, t + dur * 0.7);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc.connect(filter);
+      filter.connect(env);
+      env.connect(masterGain);
+
+      osc.start(t);
+      vibrato.start(t);
+      osc.stop(t + dur + 0.04);
+      vibrato.stop(t + dur + 0.04);
+    }
+
+    function synthDrum(kind, t) {
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = "sine";
+
+      if (kind === "boom") {
+        osc.frequency.setValueAtTime(126, t);
+        osc.frequency.exponentialRampToValueAtTime(45, t + 0.16);
+        env.gain.setValueAtTime(0.18, t);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      } else {
+        osc.frequency.setValueAtTime(245, t);
+        osc.frequency.exponentialRampToValueAtTime(112, t + 0.08);
+        env.gain.setValueAtTime(0.09, t);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      }
+
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    }
+
+    function playStinger(freqs, stepDur = 0.22) {
+      initAndUnlockAudio();
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + idx * 0.065);
+        env.gain.setValueAtTime(0.0001, now + idx * 0.065);
+        env.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.065 + 0.02);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + stepDur);
+        osc.connect(env);
+        env.connect(masterGain);
+        osc.start(now + idx * 0.065);
+        osc.stop(now + idx * 0.065 + stepDur + 0.03);
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // B. CAMPAIGN LEVELS (REAL CILICIAN GEOGRAPHY & 1337 SCENARIOS)
+    // -----------------------------------------------------------------------
+    const LEVELS = [
+      {
+        id: 0,
+        title: "Level 1: The Cilician Gates (1337)",
+        subtitle: "Escort mountain grain convoys from Lampron Fortress past Occupied Ayas to Sis.",
+        badge: "Autumn 1337",
+        difficulty: "3 Waves &bull; Goal: 5 Caravans",
+        desc: "With Ayas blockaded after the 1337 treaty, highland mule trains bring grain from Lampron Fortress through the Taurus Pass to the capital of Sis.",
+        startSilver: 155,
+        startGrain: 90,
+        startMorale: 100,
+        caravanGoal: 5,
+        weather: "autumn",
+        theme: { ground: "#e5d3ad", road: "#b59463", border: "#7a5c32", riverX: null },
+        landmarks: [
+          { x: 105, y: 120, label: "LAMPRON FORTRESS", type: "fort" },
+          { x: 515, y: 82,  label: "CILICIAN GATES (TAURUS)", type: "mountain" },
+          { x: 880, y: 110, label: "OCCUPIED AYAS (BLOCKADED)", type: "blockaded" },
+          { x: 895, y: 435, label: "CAPITAL OF SIS", type: "capital" }
+        ],
+        paths: [
+          [
+            { x: 75, y: 130 },
+            { x: 270, y: 130 },
+            { x: 270, y: 345 },
+            { x: 535, y: 345 },
+            { x: 535, y: 195 },
+            { x: 765, y: 195 },
+            { x: 765, y: 435 },
+            { x: 905, y: 435 }
+          ]
+        ],
+        slots: [
+          { id: 0, x: 190, y: 215 },
+          { id: 1, x: 355, y: 255 },
+          { id: 2, x: 455, y: 425 },
+          { id: 3, x: 625, y: 270 },
+          { id: 4, x: 685, y: 120 },
+          { id: 5, x: 845, y: 315 }
+        ],
+        waves: [
+          { count: 6, interval: 2.1, types: ["scout"], event: null },
+          {
+            count: 9, interval: 1.8, types: ["scout", "raider"],
+            event: {
+              title: "The Treaty of 1337: Customs Diverted",
+              desc: "Mamluk officials now hold the harbor of Ayas, cutting off royal port tariffs. Venetian merchants at Tarsus offer emergency silver if you keep highland roads open.",
+              choices: [
+                {
+                  text: "Accept Venetian Loan (+50 Silver, -5% Morale)",
+                  apply: (g) => { g.silver += 50; g.morale = Math.max(10, g.morale - 5); showBanner("Venetian Silver arrived (+50 Silver)!"); }
+                },
+                {
+                  text: "Issue Royal Grain Ration (+30 Grain, +10% Morale)",
+                  apply: (g) => { g.grain += 30; g.morale = Math.min(100, g.morale + 10); showBanner("Granaries replenished (+30 Grain, +10% Morale)!"); }
+                }
+              ]
+            }
+          },
+          { count: 12, interval: 1.5, types: ["scout", "raider", "armored"], event: null }
+        ]
+      },
+      {
+        id: 1,
+        title: "Level 2: Convoy from Corycus (Winter 1337)",
+        subtitle: "Defend coastal & Cydnus River routes linking Corycus and Tarsus to Sis.",
+        badge: "Winter 1337",
+        difficulty: "4 Waves &bull; Goal: 7 Caravans",
+        desc: "Venetian galleys land grain at the island fortress of Corycus instead of Ayas. Guard the Cydnus River bridge where convoys from Corycus and Tarsus unite.",
+        startSilver: 180,
+        startGrain: 100,
+        startMorale: 100,
+        caravanGoal: 7,
+        weather: "spring",
+        theme: { ground: "#dfd4b2", road: "#b08e5c", border: "#6e5028", riverX: 500 },
+        landmarks: [
+          { x: 105, y: 115, label: "TARSUS", type: "fort" },
+          { x: 105, y: 445, label: "CORYCUS HARBOR", type: "port" },
+          { x: 500, y: 62,  label: "CYDNUS RIVER BRIDGE", type: "river" },
+          { x: 895, y: 455, label: "OCCUPIED AYAS", type: "blockaded" },
+          { x: 895, y: 275, label: "CAPITAL OF SIS", type: "capital" }
+        ],
+        paths: [
+          [
+            { x: 70, y: 125 },
+            { x: 310, y: 125 },
+            { x: 380, y: 275 },
+            { x: 635, y: 275 },
+            { x: 900, y: 275 }
+          ],
+          [
+            { x: 70, y: 440 },
+            { x: 310, y: 440 },
+            { x: 380, y: 275 },
+            { x: 635, y: 275 },
+            { x: 900, y: 275 }
+          ]
+        ],
+        slots: [
+          { id: 0, x: 215, y: 205 },
+          { id: 1, x: 215, y: 365 },
+          { id: 2, x: 425, y: 185 },
+          { id: 3, x: 425, y: 370 },
+          { id: 4, x: 575, y: 195 },
+          { id: 5, x: 720, y: 360 },
+          { id: 6, x: 790, y: 195 }
+        ],
+        waves: [
+          { count: 8,  interval: 1.9, types: ["scout", "raider"], event: null },
+          {
+            count: 10, interval: 1.7, types: ["scout", "raider"],
+            event: {
+              title: "Venetian Galleys at Corycus",
+              desc: "Venetian captains anchor off Corycus Castle with Cyprus wheat and mercenaries, bypassing the Mamluk blockade of Ayas.",
+              choices: [
+                {
+                  text: "Deploy Venetian Crossbowmen (Free Watchtower or +55 Silver)",
+                  apply: (g) => {
+                    const empty = g.slots.find(s => !s.tower);
+                    if (empty) { empty.tower = createTower("archer"); showBanner("Venetian Watchtower built!"); }
+                    else { g.silver += 55; showBanner("+55 Silver received!"); }
+                  }
+                },
+                {
+                  text: "Purchase Cyprus Wheat Convoy (+40 Grain & +1 Caravan)",
+                  apply: (g) => {
+                    g.grain += 40;
+                    g.caravansEscorted = Math.min(g.caravanGoal, g.caravansEscorted + 1);
+                    showBanner("Cyprus Wheat Convoy arrived (+1 Caravan, +40 Grain)!");
+                  }
+                }
+              ]
+            }
+          },
+          { count: 13, interval: 1.5, types: ["raider", "armored"], event: null },
+          { count: 15, interval: 1.35, types: ["scout", "raider", "armored"], event: null }
+        ]
+      },
+      {
+        id: 2,
+        title: "Level 3: Winter Relief of Sis (1338)",
+        subtitle: "Hold twin Taurus and Ceyhan River approaches through winter snows.",
+        badge: "Winter 1338",
+        difficulty: "5 Waves &bull; Goal: 9 Caravans",
+        desc: "Heavy winter blizzards sweep the Taurus Mountains as Mamluk banners strike both the northern pass and the Ceyhan River ford. Hold Sis until the final relief convoy arrives!",
+        startSilver: 215,
+        startGrain: 115,
+        startMorale: 100,
+        caravanGoal: 9,
+        weather: "winter",
+        theme: { ground: "#e7ecef", road: "#9e8b70", border: "#5c4d3c", riverX: 640 },
+        landmarks: [
+          { x: 105, y: 110, label: "LAMPRON NORTH PASS", type: "fort" },
+          { x: 105, y: 445, label: "TARSUS & CEYHAN FORD", type: "port" },
+          { x: 895, y: 455, label: "OCCUPIED AYAS", type: "blockaded" },
+          { x: 895, y: 275, label: "CITADEL OF SIS", type: "capital" }
+        ],
+        paths: [
+          [
+            { x: 70, y: 120 },
+            { x: 350, y: 120 },
+            { x: 350, y: 215 },
+            { x: 710, y: 215 },
+            { x: 790, y: 275 },
+            { x: 900, y: 275 }
+          ],
+          [
+            { x: 70, y: 440 },
+            { x: 430, y: 440 },
+            { x: 430, y: 340 },
+            { x: 710, y: 340 },
+            { x: 790, y: 275 },
+            { x: 900, y: 275 }
+          ]
+        ],
+        slots: [
+          { id: 0, x: 220, y: 195 },
+          { id: 1, x: 250, y: 360 },
+          { id: 2, x: 465, y: 140 },
+          { id: 3, x: 540, y: 278 },
+          { id: 4, x: 565, y: 418 },
+          { id: 5, x: 715, y: 138 },
+          { id: 6, x: 715, y: 418 },
+          { id: 7, x: 835, y: 195 }
+        ],
+        waves: [
+          { count: 9, interval: 1.8, types: ["scout", "raider"], event: null },
+          {
+            count: 12, interval: 1.6, types: ["raider", "armored"],
+            event: {
+              title: "Blizzards at the Cilician Gates",
+              desc: "Deep snow slows mountain travel, yet Genoese cogs have slipped past Ayas with winter wheat if you clear the road.",
+              choices: [
+                {
+                  text: "Light Signal Braziers (+65 Silver & Reset Royal Powers)",
+                  apply: (g) => { g.silver += 65; g.volleyCd = 0; g.hornCd = 0; showBanner("Signal Braziers lit! +65 Silver & Powers Ready!"); }
+                },
+                {
+                  text: "Genoese Wheat Convoy (+45 Grain & +20% Morale)",
+                  apply: (g) => { g.grain += 45; g.morale = Math.min(100, g.morale + 20); showBanner("Genoese Wheat delivered (+45 Grain, +20% Morale)!"); }
+                }
+              ]
+            }
+          },
+          { count: 14, interval: 1.45, types: ["scout", "raider", "armored"], event: null },
+          { count: 16, interval: 1.3,  types: ["raider", "armored"], event: null },
+          { count: 18, interval: 1.15, types: ["scout", "raider", "armored"], event: null }
+        ]
+      }
+    ];
+
+    let unlockedLevels = [true, true, true];
+    let selectedLevelIndex = 0;
+    let currentLevelIdx = 0;
+
+    // -----------------------------------------------------------------------
+    // C. FORTIFICATION & RAIDER DEFINITIONS (NON-GRAPHIC HERALDRY)
+    // -----------------------------------------------------------------------
+    const TOWER_TYPES = {
+      archer: {
+        name: "Cilician Watchtower",
+        cost: 50,
+        upgradeCost: 65,
+        range: 158,
+        fireRate: 0.72,
+        damage: 23,
+        splash: 0,
+        color: "#285675",
+        desc: "Fast single-target arrows against swift scouts."
+      },
+      trebuchet: {
+        name: "Taurus Trebuchet",
+        cost: 80,
+        upgradeCost: 95,
+        range: 198,
+        fireRate: 1.85,
+        damage: 58,
+        splash: 60,
+        color: "#8b1e24",
+        desc: "Heavy area-of-effect boulders vs. armored banners."
+      },
+      depot: {
+        name: "Royal Supply Depot",
+        cost: 65,
+        upgradeCost: 80,
+        range: 145,
+        fireRate: 1.2,
+        damage: 0,
+        splash: 0,
+        color: "#455719",
+        desc: "Heals passing caravans & generates +20 Silver per wave."
+      }
+    };
+
+    const ENEMY_TYPES = {
+      scout:   { name: "Border Scout",   hp: 52,  speed: 68, reward: 12, radius: 13, color: "#c93b2b", trim: "#f7dc81" },
+      raider:  { name: "Mamluk Rider",   hp: 105, speed: 48, reward: 18, radius: 15, color: "#9e1c24", trim: "#ffffff" },
+      armored: { name: "Siege Vanguard", hp: 230, speed: 32, reward: 28, radius: 18, color: "#4a1216", trim: "#d4a634" }
+    };
+
+    // -----------------------------------------------------------------------
+    // D. GAME STATE & CAMPAIGN INITIALIZATION
+    // -----------------------------------------------------------------------
+    let game = null;
+    let selectedSlotId = null;
+    let volleyTargeting = false;
+    let mousePos = { x: 500, y: 280 };
+    let lastFrameTime = 0;
+
+    function createTower(typeKey) {
+      const base = TOWER_TYPES[typeKey];
+      return {
+        type: typeKey,
+        level: 1,
+        range: base.range,
+        fireRate: base.fireRate,
+        damage: base.damage,
+        splash: base.splash,
+        cooldown: 0
+      };
+    }
+
+    function renderLevelCards() {
+      const grid = document.getElementById("level-cards-grid");
+      grid.innerHTML = LEVELS.map((lvl, idx) => {
+        const isSelected = selectedLevelIndex === idx;
+        return `
+          <div onclick="selectCampaignLevel(${idx})"
+            class="rounded-xl p-3.5 border-2 transition cursor-pointer ${
+              isSelected
+                ? 'bg-[#1f160e] text-[#f4ebd9] border-[#d4a634] shadow-lg -translate-y-0.5'
+                : 'parchment-card hover:border-[#9c7418]'
+            }"
+          >
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${
+                isSelected ? 'bg-[#d4a634] text-[#1f160e]' : 'bg-[#8b1e24] text-white'
+              }">${lvl.badge}</span>
+              <span class="text-[11px] font-bold ${isSelected ? 'text-[#f7dc81]' : 'text-[#594636]'}">
+                ${lvl.difficulty}
+              </span>
+            </div>
+            <h3 class="font-cinzel font-bold text-sm sm:text-base">${lvl.title}</h3>
+            <p class="text-xs mt-1 leading-snug ${isSelected ? 'text-[#d6c5a7]' : 'text-[#594636]'}">${lvl.desc}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectCampaignLevel(idx) {
+      initAndUnlockAudio();
+      selectedLevelIndex = idx;
+      renderLevelCards();
+      playStinger([440, 554.37], 0.14);
+    }
+
+    function startCampaignLevel(idx) {
+      initAndUnlockAudio();
+      currentLevelIdx = idx;
+      const lvl = LEVELS[idx];
+
+      document.getElementById("title-screen").classList.add("hidden");
+      document.getElementById("end-modal").classList.add("hidden");
+      document.getElementById("game-arena").classList.remove("hidden");
+
+      game = {
+        level: lvl,
+        silver: lvl.startSilver,
+        grain: lvl.startGrain,
+        morale: lvl.startMorale,
+        caravansEscorted: 0,
+        caravanGoal: lvl.caravanGoal,
+        waveIdx: 0,
+        waveActive: false,
+        waveTimer: 3.0,
+        spawnQueue: [],
+        spawnTimer: 0,
+        caravanTimer: 7.5,
+        slots: lvl.slots.map(s => ({ ...s, tower: null })),
+        enemies: [],
+        caravans: [],
+        projectiles: [],
+        particles: [],
+        floatingTexts: [],
+        weatherParticles: Array.from({ length: lvl.weather === "winter" ? 65 : 22 }, () => ({
+          x: Math.random() * 1000,
+          y: Math.random() * 560,
+          r: lvl.weather === "winter" ? (Math.random() * 2.5 + 1.2) : 2,
+          vx: lvl.weather === "winter" ? (Math.random() * 18 - 9) : 22,
+          vy: lvl.weather === "winter" ? (Math.random() * 38 + 22) : 10
+        })),
+        volleyCd: 0,
+        hornCd: 0,
+        hornActiveTimer: 0,
+        speedMult: 1,
+        paused: false,
+        over: false
+      };
+
+      // Reset wave event flags on replay
+      lvl.waves.forEach(w => { w._eventShown = false; });
+
+      closeSlotPopover();
+      volleyTargeting = false;
+      switchSoundtrack(`level${idx}`);
+      updateHud();
+
+      showBanner(`${lvl.title} — Click golden slots to build outposts!`);
+      playStinger([293.66, 369.99, 440.00, 587.33], 0.24);
+
+      // Dispatch opening supply caravan
+      dispatchCaravanUnit(true);
+    }
+
+    function returnToTitle() {
+      initAndUnlockAudio();
+      if (game) game.paused = true;
+      document.getElementById("game-arena").classList.add("hidden");
+      document.getElementById("end-modal").classList.add("hidden");
+      document.getElementById("title-screen").classList.remove("hidden");
+      switchSoundtrack("menu");
+      renderLevelCards();
+    }
+
+    function launchNextLevel() {
+      const nextIdx = Math.min(LEVELS.length - 1, currentLevelIdx + 1);
+      startCampaignLevel(nextIdx);
+    }
+
+    // -----------------------------------------------------------------------
+    // E. WAVE SPAWNER & CARAVAN DISPATCH LOGIC
+    // -----------------------------------------------------------------------
+    function startWave(wIdx) {
+      if (!game || wIdx >= game.level.waves.length) return;
+      const waveDef = game.level.waves[wIdx];
+
+      if (waveDef.event && !waveDef._eventShown) {
+        waveDef._eventShown = true;
+        openEventModal(waveDef.event, () => beginWaveSpawning(wIdx));
+        return;
+      }
+      beginWaveSpawning(wIdx);
+    }
+
+    function beginWaveSpawning(wIdx) {
+      const waveDef = game.level.waves[wIdx];
+      game.waveActive = true;
+      game.spawnQueue = [];
+      for (let i = 0; i < waveDef.count; i++) {
+        const typeKey = waveDef.types[i % waveDef.types.length];
+        const pathIdx = i % game.level.paths.length;
+        game.spawnQueue.push({ typeKey, pathIdx, interval: waveDef.interval });
+      }
+      game.spawnTimer = 0.4;
+      document.getElementById("btn-next-wave").classList.add("hidden");
+      showBanner(`Wave ${wIdx + 1} of ${game.level.waves.length} — Raiders advancing!`);
+      setTicker(`Wave ${wIdx + 1}: Protect the caravans!`);
+      playStinger([146.83, 220.00, 293.66], 0.28);
+    }
+
+    function triggerNextWaveEarly() {
+      if (!game || game.waveActive || game.over) return;
+      game.silver += 15;
+      spawnFloatingText(850, 510, "+15 Silver Bonus", "#f7dc81");
+      game.waveTimer = 0;
+      updateHud();
+    }
+
+    function spawnEnemy(typeKey, pathIdx) {
+      const proto = ENEMY_TYPES[typeKey];
+      const path = game.level.paths[pathIdx];
+      game.enemies.push({
+        type: typeKey,
+        name: proto.name,
+        hp: proto.hp,
+        maxHp: proto.hp,
+        speed: proto.speed,
+        reward: proto.reward,
+        radius: proto.radius,
+        color: proto.color,
+        trim: proto.trim,
+        pathIdx,
+        wpIdx: 1,
+        x: path[0].x,
+        y: path[0].y
+      });
+    }
+
+    function dispatchCaravanUnit(isFreeInitial = false) {
+      if (!game || game.over) return;
+      if (!isFreeInitial) {
+        if (game.grain < 15) {
+          showBanner("Not enough Grain Reserves (15 Grain required)!");
+          return;
+        }
+        game.grain -= 15;
+      }
+      const pathIdx = Math.floor(Math.random() * game.level.paths.length);
+      const path = game.level.paths[pathIdx];
+      game.caravans.push({
+        hp: 100,
+        maxHp: 100,
+        speed: 44,
+        pathIdx,
+        wpIdx: 1,
+        x: path[0].x,
+        y: path[0].y
+      });
+      if (game.grain <= 0) {
+        triggerLevelEnd(false, "Royal Grain Reserves were completely exhausted!");
+      }
+    }
+
+    function manualDispatchCaravan() {
+      if (!game || game.over) return;
+      if (game.grain < 15) {
+        showBanner("Need at least 15 Grain to dispatch an extra caravan!");
+        return;
+      }
+      dispatchCaravanUnit(false);
+      spawnFloatingText(130, 110, "-15 Grain (Convoy Sent)", "#e8c366");
+      setTicker("Extra supply caravan dispatched toward Sis!");
+      playStinger([392.00, 493.88], 0.16);
+      updateHud();
+    }
+
+    // -----------------------------------------------------------------------
+    // F. OUTPOST BUILDING, UPGRADING (TIERS 1-3) & ROYAL POWERS
+    // -----------------------------------------------------------------------
+    function openSlotPopover(slot, clientX, clientY) {
+      selectedSlotId = slot.id;
+      const pop = document.getElementById("slot-popover");
+      const title = document.getElementById("popover-title");
+      const body = document.getElementById("popover-body");
+
+      if (!slot.tower) {
+        title.textContent = `Build Fortification (Slot #${slot.id + 1})`;
+        body.innerHTML = Object.entries(TOWER_TYPES).map(([key, t]) => {
+          const canAfford = game.silver >= t.cost;
+          return `
+            <button onclick="buildTowerOnSlot('${key}')" ${!canAfford ? 'disabled' : ''}
+              class="w-full text-left p-2 rounded-lg border transition flex items-center justify-between gap-2 cursor-pointer ${
+                canAfford
+                  ? 'bg-[#fbf5e8] hover:bg-[#efe0c4] border-[#9c7418]'
+                  : 'bg-[#e6d7b9]/50 border-[#bfa378] opacity-55 cursor-not-allowed'
+              }"
+            >
+              <div>
+                <div class="font-cinzel font-bold text-xs text-[#1f160e]">${t.name}</div>
+                <div class="text-[10px] text-[#594636] leading-tight">${t.desc}</div>
+              </div>
+              <span class="font-cinzel text-xs font-extrabold px-2 py-1 rounded bg-[#1f160e] text-[#f7dc81] shrink-0">
+                ${t.cost}g
+              </span>
+            </button>
+          `;
+        }).join("");
+      } else {
+        const t = slot.tower;
+        const base = TOWER_TYPES[t.type];
+        const upgCost = base.upgradeCost * t.level;
+        const sellVal = Math.floor((base.cost + (t.level - 1) * base.upgradeCost) * 0.65);
+        const canUpgrade = t.level < 3 && game.silver >= upgCost;
+
+        title.textContent = `${base.name} (Tier ${t.level}/3)`;
+        body.innerHTML = `
+          <div class="text-xs text-[#594636] bg-[#e6d7b9]/70 p-2 rounded-lg border border-[#bfa378]">
+            ${t.type === 'depot'
+              ? `Heals caravans &amp; generates <strong>+${20 * t.level} Silver</strong> per wave.`
+              : `Damage: <strong>${t.damage}</strong> &bull; Range: <strong>${t.range}</strong>`}
+          </div>
+          ${t.level < 3 ? `
+            <button onclick="upgradeSelectedTower()" ${!canUpgrade ? 'disabled' : ''}
+              class="w-full font-cinzel font-bold text-xs py-2 px-3 rounded-lg border cursor-pointer transition ${
+                canUpgrade
+                  ? 'bg-[#285675] hover:bg-[#326b91] text-white border-[#d4a634]'
+                  : 'bg-[#e6d7b9] text-[#594636] border-[#bfa378] opacity-60 cursor-not-allowed'
+              }"
+            >
+              Upgrade to Tier ${t.level + 1} (${upgCost} Silver)
+            </button>
+          ` : `<div class="text-center text-xs font-bold text-[#455719]">Maximum Royal Fortification (Tier 3)</div>`}
+          <button onclick="salvageSelectedTower()" class="w-full text-xs font-semibold text-[#8b1e24] hover:bg-[#8b1e24]/10 py-1.5 rounded-lg border border-[#8b1e24]/30 cursor-pointer">
+            Salvage (+${sellVal} Silver)
+          </button>
+        `;
+      }
+
+      pop.classList.remove("hidden");
+      const parentRect = document.getElementById("battle-canvas").getBoundingClientRect();
+      let left = clientX - parentRect.left - 120;
+      let top = clientY - parentRect.top + 16;
+      left = Math.max(10, Math.min(parentRect.width - 285, left));
+      top = Math.max(10, Math.min(parentRect.height - 210, top));
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
+
+    function closeSlotPopover() {
+      selectedSlotId = null;
+      document.getElementById("slot-popover").classList.add("hidden");
+    }
+
+    function buildTowerOnSlot(typeKey) {
+      if (!game || selectedSlotId === null) return;
+      const slot = game.slots.find(s => s.id === selectedSlotId);
+      const base = TOWER_TYPES[typeKey];
+      if (!slot || slot.tower || game.silver < base.cost) return;
+
+      game.silver -= base.cost;
+      slot.tower = createTower(typeKey);
+      spawnBurst(slot.x, slot.y, "#d4a634", 16);
+      spawnFloatingText(slot.x, slot.y - 20, `-${base.cost} Silver`, "#ff8585");
+      playStinger([440, 587.33], 0.16);
+      closeSlotPopover();
+      updateHud();
+    }
+
+    function upgradeSelectedTower() {
+      if (!game || selectedSlotId === null) return;
+      const slot = game.slots.find(s => s.id === selectedSlotId);
+      if (!slot || !slot.tower || slot.tower.level >= 3) return;
+      const base = TOWER_TYPES[slot.tower.type];
+      const cost = base.upgradeCost * slot.tower.level;
+      if (game.silver < cost) return;
+
+      game.silver -= cost;
+      slot.tower.level++;
+      slot.tower.range += 22;
+      slot.tower.damage = Math.round(slot.tower.damage * 1.45);
+      slot.tower.fireRate = Math.max(0.35, slot.tower.fireRate * 0.88);
+
+      spawnBurst(slot.x, slot.y, "#f7dc81", 20);
+      spawnFloatingText(slot.x, slot.y - 22, `Tier ${slot.tower.level}!`, "#f7dc81");
+      playStinger([523.25, 659.25, 783.99], 0.2);
+      closeSlotPopover();
+      updateHud();
+    }
+
+    function salvageSelectedTower() {
+      if (!game || selectedSlotId === null) return;
+      const slot = game.slots.find(s => s.id === selectedSlotId);
+      if (!slot || !slot.tower) return;
+      const base = TOWER_TYPES[slot.tower.type];
+      const refund = Math.floor((base.cost + (slot.tower.level - 1) * base.upgradeCost) * 0.65);
+
+      game.silver += refund;
+      slot.tower = null;
+      spawnFloatingText(slot.x, slot.y - 18, `+${refund} Silver`, "#8ce070");
+      playStinger([330, 261.63], 0.15);
+      closeSlotPopover();
+      updateHud();
+    }
+
+    function activateVolleyTargeting() {
+      if (!game || game.over || game.volleyCd > 0) return;
+      closeSlotPopover();
+      volleyTargeting = !volleyTargeting;
+      showBanner(volleyTargeting
+        ? "TARGETING: Click anywhere on the map to rain arrows!"
+        : "Volley targeting cancelled.");
+    }
+
+    function executeVolleyAt(x, y) {
+      volleyTargeting = false;
+      game.volleyCd = 15;
+      playStinger([587.33, 440, 349.23], 0.2);
+
+      for (let i = 0; i < 28; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 88;
+        game.particles.push({
+          x: x + Math.cos(angle) * dist,
+          y: y + Math.sin(angle) * dist - 55,
+          vx: 0,
+          vy: 245,
+          life: 0.26,
+          maxLife: 0.26,
+          color: "#1f160e",
+          size: 3.2
+        });
+      }
+      spawnBurst(x, y, "#d4a634", 22);
+
+      let hits = 0;
+      game.enemies.forEach(e => {
+        if (Math.hypot(e.x - x, e.y - y) <= 95) {
+          e.hp -= 88;
+          hits++;
+        }
+      });
+      spawnFloatingText(x, y - 15, hits > 0 ? `Volley Hit (${hits})!` : "Arrow Volley!", "#f7dc81");
+      setTicker(`Royal Volley struck ${hits} raider banner(s)!`);
+    }
+
+    function triggerRoyalHorn() {
+      if (!game || game.over || game.hornCd > 0) return;
+      game.hornCd = 18;
+      game.hornActiveTimer = 7.0;
+      game.morale = Math.min(100, game.morale + 10);
+      playStinger([146.83, 220.00, 293.66], 0.35);
+      showBanner("ROYAL HORN RALLY! +50% Caravan Speed & +10% Morale!");
+      setTicker("Royal Horn sounded: Convoys & towers rallied!");
+      game.caravans.forEach(c => {
+        c.hp = Math.min(c.maxHp, c.hp + 25);
+        spawnBurst(c.x, c.y, "#8ce070", 12);
+      });
+      updateHud();
+    }
+
+    // -----------------------------------------------------------------------
+    // G. SIMULATION UPDATE LOOP
+    // -----------------------------------------------------------------------
+    function updateSimulation(dt) {
+      if (!game || game.paused || game.over) return;
+      const effDt = dt * game.speedMult;
+
+      if (game.volleyCd > 0) game.volleyCd = Math.max(0, game.volleyCd - effDt);
+      if (game.hornCd > 0) game.hornCd = Math.max(0, game.hornCd - effDt);
+      if (game.hornActiveTimer > 0) game.hornActiveTimer = Math.max(0, game.hornActiveTimer - effDt);
+
+      game.weatherParticles.forEach(p => {
+        p.x += p.vx * effDt;
+        p.y += p.vy * effDt;
+        if (p.y > 560) { p.y = 0; p.x = Math.random() * 1000; }
+        if (p.x > 1000) p.x = 0;
+        if (p.x < 0) p.x = 1000;
+      });
+
+      // Wave progression
+      if (!game.waveActive) {
+        if (game.waveIdx < game.level.waves.length) {
+          game.waveTimer -= effDt;
+          const btn = document.getElementById("btn-next-wave");
+          btn.classList.remove("hidden");
+          btn.textContent = `Launch Wave ${game.waveIdx + 1} (${Math.ceil(game.waveTimer)}s) +15g`;
+          if (game.waveTimer <= 0) startWave(game.waveIdx);
+        }
+      } else {
+        if (game.spawnQueue.length > 0) {
+          game.spawnTimer -= effDt;
+          if (game.spawnTimer <= 0) {
+            const next = game.spawnQueue.shift();
+            spawnEnemy(next.typeKey, next.pathIdx);
+            game.spawnTimer = next.interval;
+          }
+        } else if (game.enemies.length === 0) {
+          game.waveActive = false;
+          let depotIncome = 0;
+          game.slots.forEach(s => {
+            if (s.tower && s.tower.type === "depot") {
+              const gain = 20 * s.tower.level;
+              depotIncome += gain;
+              spawnFloatingText(s.x, s.y - 20, `+${gain}g`, "#8ce070");
+            }
+          });
+          if (depotIncome > 0) {
+            game.silver += depotIncome;
+            setTicker(`Supply Depots generated +${depotIncome} Silver!`);
+          }
+
+          game.waveIdx++;
+          if (game.waveIdx >= game.level.waves.length && game.caravansEscorted >= game.caravanGoal) {
+            triggerLevelEnd(true);
+            return;
+          } else if (game.waveIdx < game.level.waves.length) {
+            game.waveTimer = 8.0;
+            showBanner(`Wave ${game.waveIdx} cleared! Prepare for Wave ${game.waveIdx + 1}.`);
+          }
+        }
+      }
+
+      // Automatic periodic caravan dispatch
+      game.caravanTimer -= effDt;
+      if (game.caravanTimer <= 0 && (game.caravansEscorted + game.caravans.length) < game.caravanGoal + 3) {
+        if (game.grain >= 15) {
+          dispatchCaravanUnit(false);
+        }
+        game.caravanTimer = 10.0;
+      }
+
+      // Update Caravans
+      const hornSpeedBoost = game.hornActiveTimer > 0 ? 1.5 : 1.0;
+      for (let i = game.caravans.length - 1; i >= 0; i--) {
+        const c = game.caravans[i];
+        const path = game.level.paths[c.pathIdx];
+        const target = path[c.wpIdx];
+        const dx = target.x - c.x;
+        const dy = target.y - c.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 6) {
+          c.wpIdx++;
+          if (c.wpIdx >= path.length) {
+            game.caravans.splice(i, 1);
+            game.caravansEscorted++;
+            game.silver += 35;
+            game.grain += 25;
+            game.morale = Math.min(100, game.morale + 5);
+            spawnBurst(c.x, c.y, "#8ce070", 20);
+            spawnFloatingText(c.x - 35, c.y - 20, "+35g  +25 Grain!", "#8ce070");
+            playStinger([523.25, 659.25, 783.99], 0.2);
+
+            if (game.caravansEscorted >= game.caravanGoal) {
+              triggerLevelEnd(true);
+              return;
+            }
+            continue;
+          }
+        } else {
+          const step = c.speed * hornSpeedBoost * effDt;
+          c.x += (dx / dist) * step;
+          c.y += (dy / dist) * step;
+        }
+      }
+
+      // Update Enemy Banners
+      for (let i = game.enemies.length - 1; i >= 0; i--) {
+        const e = game.enemies[i];
+        if (e.hp <= 0) {
+          game.silver += e.reward;
+          spawnBurst(e.x, e.y, "#d4a634", 14);
+          spawnFloatingText(e.x, e.y - 12, `+${e.reward}g`, "#f7dc81");
+          game.enemies.splice(i, 1);
+          continue;
+        }
+
+        let interceptedCaravan = null;
+        for (const c of game.caravans) {
+          if (Math.hypot(c.x - e.x, c.y - e.y) < 26) {
+            interceptedCaravan = c;
+            break;
+          }
+        }
+
+        if (interceptedCaravan) {
+          interceptedCaravan.hp -= 24 * effDt;
+          if (interceptedCaravan.hp <= 0) {
+            const cIdx = game.caravans.indexOf(interceptedCaravan);
+            if (cIdx !== -1) game.caravans.splice(cIdx, 1);
+            game.morale = Math.max(0, game.morale - 18);
+            spawnBurst(e.x, e.y, "#ff6b6b", 22);
+            spawnFloatingText(e.x, e.y - 18, "Caravan Lost! -18% Morale", "#ff6b6b");
+            setTicker("Alert: Raiders captured a supply caravan!");
+            if (game.morale <= 0) {
+              triggerLevelEnd(false, "Royal Morale collapsed after losing vital supply convoys!");
+              return;
+            }
+          }
+        } else {
+          const path = game.level.paths[e.pathIdx];
+          const target = path[e.wpIdx];
+          const dx = target.x - e.x;
+          const dy = target.y - e.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 6) {
+            e.wpIdx++;
+            if (e.wpIdx >= path.length) {
+              game.enemies.splice(i, 1);
+              game.morale = Math.max(0, game.morale - 15);
+              spawnBurst(e.x, e.y, "#ff6b6b", 20);
+              spawnFloatingText(e.x - 40, e.y - 18, "Sis Breached! -15% Morale", "#ff6b6b");
+              setTicker("Warning: Raiders breached the outer gate of Sis!");
+              if (game.morale <= 0) {
+                triggerLevelEnd(false, "The defenses of Sis collapsed as Royal Morale fell to 0%!");
+                return;
+              }
+              continue;
+            }
+          } else {
+            e.x += (dx / dist) * e.speed * effDt;
+            e.y += (dy / dist) * e.speed * effDt;
+          }
+        }
+      }
+
+      // Update Towers
+      const fireBoost = game.hornActiveTimer > 0 ? 1.5 : 1.0;
+      game.slots.forEach(s => {
+        if (!s.tower) return;
+        const t = s.tower;
+        t.cooldown = Math.max(0, t.cooldown - effDt * fireBoost);
+
+        if (t.type === "depot") {
+          if (t.cooldown <= 0) {
+            let healed = false;
+            game.caravans.forEach(c => {
+              if (Math.hypot(c.x - s.x, c.y - s.y) <= t.range && c.hp < c.maxHp) {
+                c.hp = Math.min(c.maxHp, c.hp + 16 * t.level);
+                spawnBurst(c.x, c.y, "#8ce070", 6);
+                healed = true;
+              }
+            });
+            if (healed) t.cooldown = t.fireRate;
+          }
+          return;
+        }
+
+        if (t.cooldown <= 0) {
+          let bestTarget = null;
+          let bestScore = -1;
+          game.enemies.forEach(e => {
+            const d = Math.hypot(e.x - s.x, e.y - s.y);
+            if (d <= t.range) {
+              const score = e.wpIdx * 1000 - d;
+              if (score > bestScore) {
+                bestScore = score;
+                bestTarget = e;
+              }
+            }
+          });
+
+          if (bestTarget) {
+            t.cooldown = t.fireRate;
+            game.projectiles.push({
+              x: s.x,
+              y: s.y - 10,
+              tx: bestTarget.x,
+              ty: bestTarget.y,
+              target: bestTarget,
+              speed: t.type === "trebuchet" ? 295 : 490,
+              damage: t.damage,
+              splash: t.splash,
+              type: t.type
+            });
+          }
+        }
+      });
+
+      // Update Projectiles
+      for (let i = game.projectiles.length - 1; i >= 0; i--) {
+        const p = game.projectiles[i];
+        if (p.target && p.target.hp > 0) {
+          p.tx = p.target.x;
+          p.ty = p.target.y;
+        }
+        const dx = p.tx - p.x;
+        const dy = p.ty - p.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 12) {
+          if (p.splash > 0) {
+            spawnBurst(p.tx, p.ty, "#d4a634", 16);
+            game.enemies.forEach(e => {
+              if (Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) e.hp -= p.damage;
+            });
+          } else if (p.target && p.target.hp > 0) {
+            p.target.hp -= p.damage;
+            spawnBurst(p.tx, p.ty, "#1f160e", 6);
+          }
+          game.projectiles.splice(i, 1);
+        } else {
+          p.x += (dx / dist) * p.speed * effDt;
+          p.y += (dy / dist) * p.speed * effDt;
+        }
+      }
+
+      // Update Particles & Floating Text
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx * effDt;
+        pt.y += pt.vy * effDt;
+        pt.life -= effDt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+      for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = game.floatingTexts[i];
+        ft.y -= 26 * effDt;
+        ft.life -= effDt;
+        if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+      }
+
+      updateHud();
+    }
+
+    // -----------------------------------------------------------------------
+    // H. CARTOGRAPHIC 2D VECTOR MAP RENDERER
+    // -----------------------------------------------------------------------
+    function renderCanvas() {
+      const canvas = document.getElementById("battle-canvas");
+      if (!canvas || !game) return;
+      const ctx = canvas.getContext("2d");
+
+      if (canvas.width !== 1000 || canvas.height !== 560) {
+        canvas.width = 1000;
+        canvas.height = 560;
+      }
+
+      const theme = game.level.theme;
+
+      // 1. Parchment Terrain Base
+      ctx.fillStyle = theme.ground;
+      ctx.fillRect(0, 0, 1000, 560);
+
+      // Cartographic Grid
+      ctx.strokeStyle = "rgba(110, 81, 41, 0.14)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 1000; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 560); ctx.stroke();
+      }
+      for (let y = 0; y < 560; y += 80) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1000, y); ctx.stroke();
+      }
+
+      // 2. River Feature (Cydnus / Ceyhan)
+      if (theme.riverX) {
+        ctx.save();
+        ctx.strokeStyle = "#4d8da8";
+        ctx.lineWidth = 34;
+        ctx.beginPath();
+        ctx.moveTo(theme.riverX, 0);
+        ctx.bezierCurveTo(theme.riverX - 35, 190, theme.riverX + 35, 370, theme.riverX, 560);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#9cd5ed";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        ctx.moveTo(theme.riverX, 0);
+        ctx.bezierCurveTo(theme.riverX - 35, 190, theme.riverX + 35, 370, theme.riverX, 560);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Roads
+      game.level.paths.forEach(path => {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 44;
+        ctx.beginPath();
+        path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+
+        ctx.strokeStyle = theme.road;
+        ctx.lineWidth = 36;
+        ctx.beginPath();
+        path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 244, 214, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 12]);
+        ctx.beginPath();
+        path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 4. Historical Cilician Landmarks (Sis, Occupied Ayas, Lampron, Tarsus, Corycus)
+      game.level.landmarks.forEach(lm => {
+        ctx.save();
+        ctx.translate(lm.x, lm.y);
+        if (lm.type === "capital") {
+          ctx.fillStyle = "#8b1e24";
+          ctx.strokeStyle = "#d4a634";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 34, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#f7dc81";
+          ctx.beginPath();
+          ctx.moveTo(-14, 8); ctx.lineTo(-16, -8); ctx.lineTo(-7, 0);
+          ctx.lineTo(0, -13); ctx.lineTo(7, 0); ctx.lineTo(16, -8); ctx.lineTo(14, 8);
+          ctx.closePath();
+          ctx.fill();
+        } else if (lm.type === "blockaded") {
+          // Occupied Ayas with Blockade X Emblem
+          ctx.fillStyle = "#3b1719";
+          ctx.strokeStyle = "#c93b2b";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = "#ff6b6b";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-10, -10); ctx.lineTo(10, 10);
+          ctx.moveTo(10, -10); ctx.lineTo(-10, 10);
+          ctx.stroke();
+        } else if (lm.type === "mountain") {
+          ctx.fillStyle = "#9e8b70";
+          ctx.strokeStyle = "#5c4d3c";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-36, 18); ctx.lineTo(-12, -24); ctx.lineTo(10, 18);
+          ctx.moveTo(-8, 18); ctx.lineTo(16, -28); ctx.lineTo(40, 18);
+          ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = "#1f160e";
+          ctx.strokeStyle = "#d4a634";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#f7dc81";
+          ctx.fillRect(-10, -8, 20, 16);
+        }
+
+        ctx.font = "800 11px Cinzel, serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = lm.type === "blockaded" ? "#8b1e24" : "#1f160e";
+        ctx.fillText(lm.label, 0, 46);
+        ctx.restore();
+      });
+
+      // 5. Outpost Build Slots & Tier 1-3 Towers
+      game.slots.forEach(s => {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+
+        if (!s.tower) {
+          ctx.fillStyle = "rgba(31, 22, 14, 0.74)";
+          ctx.strokeStyle = selectedSlotId === s.id ? "#ffffff" : "#d4a634";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#f7dc81";
+          ctx.font = "bold 20px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("+", 0, 1);
+        } else {
+          const t = s.tower;
+          const base = TOWER_TYPES[t.type];
+
+          if (selectedSlotId === s.id || game.hornActiveTimer > 0) {
+            ctx.strokeStyle = game.hornActiveTimer > 0 ? "rgba(212, 166, 52, 0.55)" : "rgba(40, 86, 117, 0.45)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, t.range, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = base.color;
+          ctx.strokeStyle = "#f7dc81";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#fbf5e8";
+          if (t.type === "archer") {
+            ctx.beginPath();
+            ctx.moveTo(0, -12); ctx.lineTo(9, 8); ctx.lineTo(0, 4); ctx.lineTo(-9, 8);
+            ctx.closePath();
+            ctx.fill();
+          } else if (t.type === "trebuchet") {
+            ctx.fillRect(-10, -6, 20, 12);
+            ctx.strokeStyle = "#f7dc81";
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-8, 6); ctx.lineTo(10, -10); ctx.stroke();
+          } else {
+            ctx.fillRect(-4, -10, 8, 20);
+            ctx.fillRect(-10, -4, 20, 8);
+          }
+
+          ctx.fillStyle = "#f7dc81";
+          ctx.font = "bold 11px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("★".repeat(t.level), 0, -28);
+        }
+        ctx.restore();
+      });
+
+      // 6. Golden Supply Caravans
+      game.caravans.forEach(c => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+
+        ctx.fillStyle = "#d4a634";
+        ctx.strokeStyle = "#1f160e";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-16, -11, 32, 22, 6);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#fbf5e8";
+        ctx.beginPath();
+        ctx.arc(0, -2, 8, Math.PI, 0);
+        ctx.fill();
+
+        const hpRatio = Math.max(0, c.hp / c.maxHp);
+        ctx.fillStyle = "#1f160e";
+        ctx.fillRect(-16, -20, 32, 5);
+        ctx.fillStyle = hpRatio > 0.4 ? "#59b842" : "#ff5252";
+        ctx.fillRect(-15, -19, 30 * hpRatio, 3);
+
+        ctx.restore();
+      });
+
+      // 7. Crimson Raider Banners (Non-Graphic Heraldic Shields)
+      game.enemies.forEach(e => {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+
+        ctx.fillStyle = e.color;
+        ctx.strokeStyle = e.trim;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-e.radius, -e.radius * 0.8);
+        ctx.lineTo(e.radius, -e.radius * 0.8);
+        ctx.lineTo(e.radius, 0);
+        ctx.quadraticCurveTo(e.radius, e.radius * 1.1, 0, e.radius * 1.35);
+        ctx.quadraticCurveTo(-e.radius, e.radius * 1.1, -e.radius, 0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = e.trim;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-5, -2); ctx.lineTo(0, 4); ctx.lineTo(5, -2);
+        ctx.stroke();
+
+        const hpRatio = Math.max(0, e.hp / e.maxHp);
+        ctx.fillStyle = "#120c08";
+        ctx.fillRect(-15, -e.radius - 10, 30, 5);
+        ctx.fillStyle = "#ff6b6b";
+        ctx.fillRect(-14, -e.radius - 9, 28 * hpRatio, 3);
+
+        ctx.restore();
+      });
+
+      // 8. Projectiles
+      game.projectiles.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (p.type === "trebuchet") {
+          ctx.fillStyle = "#4a3b2c";
+          ctx.strokeStyle = "#f7dc81";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 7, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        } else {
+          const angle = Math.atan2(p.ty - p.y, p.tx - p.x);
+          ctx.rotate(angle);
+          ctx.strokeStyle = "#1f160e";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-8, 0); ctx.lineTo(8, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 9. Particles & Weather
+      game.particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      game.weatherParticles.forEach(wp => {
+        ctx.fillStyle = game.level.weather === "winter" ? "rgba(255,255,255,0.82)" : "rgba(212,166,52,0.35)";
+        ctx.beginPath();
+        ctx.arc(wp.x, wp.y, wp.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 10. Volley Targeting Circle
+      if (volleyTargeting) {
+        ctx.save();
+        ctx.strokeStyle = "#8b1e24";
+        ctx.fillStyle = "rgba(139, 30, 36, 0.16)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(mousePos.x, mousePos.y, 95, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 11. Floating Text Popups
+      game.floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life);
+        ctx.font = "800 14px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#120c08";
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // I. CANVAS EVENTS, HUD & MODALS
+    // -----------------------------------------------------------------------
+    function getLogicalCoords(clientX, clientY) {
+      const canvas = document.getElementById("battle-canvas");
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 1000,
+        y: ((clientY - rect.top) / rect.height) * 560
+      };
+    }
+
+    function setupCanvasEvents() {
+      const canvas = document.getElementById("battle-canvas");
+      canvas.addEventListener("mousemove", (e) => {
+        mousePos = getLogicalCoords(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener("click", (e) => {
+        if (!game || game.over) return;
+        const pt = getLogicalCoords(e.clientX, e.clientY);
+
+        if (volleyTargeting) {
+          executeVolleyAt(pt.x, pt.y);
+          return;
+        }
+
+        const clickedSlot = game.slots.find(s => Math.hypot(s.x - pt.x, s.y - pt.y) <= 28);
+        if (clickedSlot) {
+          openSlotPopover(clickedSlot, e.clientX, e.clientY);
+        } else {
+          closeSlotPopover();
+        }
+      });
+    }
+
+    function updateHud() {
+      if (!game) return;
+      document.getElementById("hud-level-title").textContent = game.level.title;
+      document.getElementById("hud-level-subtitle").textContent = game.level.subtitle;
+      const wNum = Math.min(game.waveIdx + 1, game.level.waves.length);
+      document.getElementById("hud-wave-badge").textContent = `Wave ${wNum} / ${game.level.waves.length}`;
+
+      document.getElementById("hud-silver").textContent = game.silver;
+      document.getElementById("hud-grain").textContent = game.grain;
+      document.getElementById("hud-morale").textContent = `${game.morale}%`;
+      document.getElementById("hud-caravans").textContent = `${game.caravansEscorted} / ${game.caravanGoal}`;
+
+      const vText = document.getElementById("volley-cd-text");
+      vText.textContent = game.volleyCd > 0 ? `${Math.ceil(game.volleyCd)}s` : (volleyTargeting ? "CLICK MAP" : "READY");
+
+      const hText = document.getElementById("horn-cd-text");
+      hText.textContent = game.hornCd > 0 ? `${Math.ceil(game.hornCd)}s` : (game.hornActiveTimer > 0 ? "ACTIVE!" : "READY");
+    }
+
+    function openEventModal(ev, onComplete) {
+      game.paused = true;
+      document.getElementById("event-title").textContent = ev.title;
+      document.getElementById("event-desc").textContent = ev.desc;
+      const box = document.getElementById("event-choices");
+      box.innerHTML = ev.choices.map((ch, idx) => `
+        <button onclick="chooseEventOption(${idx})" class="w-full font-cinzel font-bold text-sm bg-[#1f160e] hover:bg-[#8b1e24] text-[#f4ebd9] px-4 py-3 rounded-xl border border-[#d4a634] cursor-pointer transition">
+          ${ch.text}
+        </button>
+      `).join("");
+
+      window._activeEvent = { ev, onComplete };
+      document.getElementById("event-modal").classList.remove("hidden");
+    }
+
+    function chooseEventOption(idx) {
+      const data = window._activeEvent;
+      if (!data) return;
+      data.ev.choices[idx].apply(game);
+      document.getElementById("event-modal").classList.add("hidden");
+      game.paused = false;
+      updateHud();
+      if (data.onComplete) data.onComplete();
+    }
+
+    function triggerLevelEnd(isVictory, defeatReason = "") {
+      game.over = true;
+      closeSlotPopover();
+
+      const modal = document.getElementById("end-modal");
+      const banner = document.getElementById("end-banner");
+      const title = document.getElementById("end-title");
+      const stars = document.getElementById("end-stars");
+      const summary = document.getElementById("end-summary");
+      const nextBtn = document.getElementById("btn-next-level");
+
+      document.getElementById("end-caravans").textContent = `${game.caravansEscorted} / ${game.caravanGoal}`;
+      document.getElementById("end-grain").textContent = game.grain;
+      document.getElementById("end-morale").textContent = `${game.morale}%`;
+
+      if (isVictory) {
+        playStinger([293.66, 369.99, 440.00, 587.33, 739.99, 880.00], 0.36);
+        banner.style.backgroundColor = "#1f4734";
+        title.textContent = `${game.level.title} Secured!`;
+
+        const starCount = game.morale >= 80 ? 3 : (game.morale >= 45 ? 2 : 1);
+        stars.innerHTML = "&#9733;".repeat(starCount) + "<span class='opacity-30'>" + "&#9733;".repeat(3 - starCount) + "</span>";
+        summary.textContent = `King Levon IV's supply lines held firm! Grain convoys reached the capital of Sis safely despite the 1337 Mamluk blockade of Ayas.`;
+
+        if (currentLevelIdx + 1 < LEVELS.length) {
+          nextBtn.classList.remove("hidden");
+        } else {
+          nextBtn.classList.add("hidden");
+          title.textContent = "Cilicia Saved! Campaign Complete!";
+        }
+      } else {
+        playStinger([293.66, 261.63, 233.08, 220.00, 146.83], 0.42);
+        banner.style.backgroundColor = "#661419";
+        title.textContent = "Supply Route Overrun";
+        stars.innerHTML = "<span class='opacity-30'>&#9733;&#9733;&#9733;</span>";
+        summary.textContent = defeatReason || "Raiders severed the supply route to Sis. Place Taurus Trebuchets at road bends and use Royal Supply Depots to heal caravans!";
+        nextBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function toggleSpeed() {
+      if (!game) return;
+      game.speedMult = game.speedMult === 1 ? 2 : 1;
+      document.getElementById("btn-speed").textContent = `${game.speedMult}x`;
+    }
+
+    function togglePause() {
+      if (!game || game.over) return;
+      game.paused = !game.paused;
+      document.getElementById("btn-pause").textContent = game.paused ? "Resume" : "Pause";
+    }
+
+    function toggleGuideModal(show) {
+      document.getElementById("howto-modal").classList.toggle("hidden", !show);
+    }
+
+    function showBanner(msg) {
+      const el = document.getElementById("map-banner");
+      if (el) el.textContent = msg;
+    }
+
+    function setTicker(msg) {
+      const el = document.getElementById("live-ticker");
+      if (el) el.textContent = msg;
+    }
+
+    function spawnBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 85 + 25;
+        game.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.45,
+          maxLife: 0.45,
+          color,
+          size: Math.random() * 3.5 + 1.5
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      if (!game) return;
+      game.floatingTexts.push({ x, y, text, color, life: 1.35 });
+    }
+
+    function mainLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      updateSimulation(dt);
+      renderCanvas();
+      requestAnimationFrame(mainLoop);
+    }
+
+    function initTitleEmbers() {
+      const canvas = document.getElementById("title-embers");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const embers = Array.from({ length: 45 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.2 + 0.8,
+        vy: -Math.random() * 0.5 - 0.2,
+        vx: (Math.random() - 0.5) * 0.3
+      }));
+      function step() {
+        if (!document.getElementById("title-screen").classList.contains("hidden")) {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          embers.forEach(e => {
+            e.x += e.vx; e.y += e.vy;
+            if (e.y < -10) { e.y = canvas.height + 10; e.x = Math.random() * canvas.width; }
+            ctx.fillStyle = "rgba(247, 220, 129, 0.55)";
+            ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    window.onload = function () {
+      renderLevelCards();
+      setupCanvasEvents();
+      initTitleEmbers();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siege of Sis: 1374–1375 — Kids' Royal Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment-card: #fffdf5;
+      --ink-dark: #2d2016;
+      --royal-crimson: #c82333;
+      --royal-gold: #f59e0b;
+      --bronze-border: #9a6532;
+    }
+
+    body {
+      font-family: 'Fredoka', 'Comic Sans MS', sans-serif;
+      background-color: #2b4c65;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(251, 191, 36, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.18) 0%, transparent 50%),
+        linear-gradient(160deg, #1e3a5f 0%, #2d5a4c 55%, #4a3525 100%);
+      color: var(--ink-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-cinzel {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    /* Storybook Illuminated Panel */
+    .storybook-card {
+      background-color: var(--parchment-card);
+      background-image: radial-gradient(circle at top left, #ffffff 0%, #fbf3df 100%);
+      border: 3px solid var(--bronze-border);
+      box-shadow: 0 10px 0 rgba(74, 46, 22, 0.35), 0 16px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Chunky 3D Kid-Friendly Action Buttons */
+    .chunky-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      border-bottom-width: 5px;
+    }
+    .chunky-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      filter: brightness(1.05);
+    }
+    .chunky-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .progress-bar-fill {
+      transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s ease;
+    }
+
+    /* Map Interactivity & Animations */
+    .map-region {
+      transition: filter 0.25s ease;
+      cursor: pointer;
+    }
+    .map-region:hover {
+      filter: brightness(1.06);
+    }
+    .region-active {
+      stroke: #f59e0b !important;
+      stroke-width: 4px !important;
+      filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.9));
+    }
+
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(16px); }
+    }
+    .cloud-drift {
+      animation: floatCloud 7s ease-in-out infinite;
+    }
+    .cloud-drift-slow {
+      animation: floatCloud 10s ease-in-out infinite reverse;
+    }
+
+    @keyframes waveBanner {
+      0%, 100% { transform: skewY(0deg) scaleX(1); }
+      50% { transform: skewY(-6deg) scaleX(0.92); }
+    }
+    .royal-flag {
+      animation: waveBanner 2.2s ease-in-out infinite;
+      transform-origin: left center;
+    }
+
+    @keyframes riverSparkle {
+      0%, 100% { stroke-dashoffset: 0; }
+      50% { stroke-dashoffset: 18; }
+    }
+    .river-flow {
+      stroke-dasharray: 10 8;
+      animation: riverSparkle 3s linear infinite;
+    }
+
+    @keyframes pulseSiege {
+      0%, 100% { opacity: 0.75; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .siege-ring {
+      animation: pulseSiege 2.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes bounceCart {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .cart-bob {
+      animation: bounceCart 1.2s ease-in-out infinite;
+    }
+
+    @keyframes snowfall {
+      0% { transform: translateY(-10px) translateX(0px); opacity: 0; }
+      20% { opacity: 0.95; }
+      100% { transform: translateY(330px) translateX(18px); opacity: 0.2; }
+    }
+    .snowflake {
+      animation: snowfall 3.5s linear infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 md:p-6 flex flex-col items-center justify-center" onclick="initAudioOnFirstGesture()">
+
+  <!-- Celebratory Confetti Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="w-full max-w-5xl space-y-4">
+
+    <!-- Top Royal Header & Audio Bar -->
+    <header class="storybook-card rounded-2xl p-4 sm:p-5 relative">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b-2 border-amber-900/15 pb-4">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-amber-100 border border-amber-400 text-amber-900 text-xs font-bold px-3 py-1 rounded-full mb-1.5">
+            <span>👑 Historical Adventure • Cilician Armenia</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-[#9e1b24] tracking-tight drop-shadow-sm">
+            Hold the Gates of Sis! (1374–1375)
+          </h1>
+          <p class="text-base sm:text-lg text-stone-700 mt-1 font-medium">
+            Help young <strong>King Levon V</strong> keep the mountain fortress fed and brave through <strong>20 winter weeks</strong>!
+          </p>
+        </div>
+
+        <!-- Right Controls: Armenian Music Toggle + Week Counter -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+          <!-- Fun Armenian Soundtrack Button -->
+          <button
+            id="music-toggle-btn"
+            onclick="toggleMusic(event)"
+            class="chunky-btn bg-amber-500 hover:bg-amber-400 border-amber-700 text-amber-950 font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 cursor-pointer text-sm sm:text-base"
+            title="Play or pause rich Armenian folk music!">
+            <span id="music-icon" class="text-xl">🎵</span>
+            <div class="text-left leading-tight">
+              <div id="music-section-label" class="text-[11px] uppercase tracking-wider opacity-80">Duduk &amp; Oud</div>
+              <div id="music-status">Music: OFF</div>
+            </div>
+          </button>
+
+          <!-- Week Pill -->
+          <div class="bg-gradient-to-b from-red-50 to-amber-100 border-2 border-[#9a6532] rounded-xl px-4 py-2 text-center shadow-inner">
+            <div class="text-[11px] uppercase tracking-wider text-amber-900 font-bold" id="season-label">Late Autumn</div>
+            <div class="text-xl sm:text-2xl font-cinzel font-black text-[#9e1b24]" id="month-label">Week 1 / 20</div>
+            <div class="text-xs font-semibold text-stone-600" id="calendar-date">Nov 1374 • Wk 1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Big Colorful Resource Gauges -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+        <!-- Grain Stores -->
+        <div class="bg-amber-50/90 border-2 border-amber-300 rounded-xl p-3.5 shadow-sm">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="font-bold text-base sm:text-lg text-amber-950 flex items-center gap-2">
+              <span class="text-2xl">🌾</span> Royal Granary (Food)
+            </span>
+            <span class="bg-amber-200 text-amber-950 font-extrabold px-3 py-0.5 rounded-full text-base border border-amber-400">
+              <span id="grain-val">60</span> Grain
+            </span>
+          </div>
+          <div class="w-full h-4 bg-stone-200 rounded-full overflow-hidden border-2 border-amber-900/20 p-0.5">
+            <div id="grain-bar" class="progress-bar-fill h-full bg-gradient-to-r from-amber-500 to-yellow-400 rounded-full" style="width: 60%;"></div>
+          </div>
+          <div class="text-xs font-semibold text-amber-800 mt-1 flex justify-between">
+            <span>Hungry defenders eat <strong>-8 Grain</strong> every week!</span>
+            <span id="grain-status-tag" class="text-emerald-700 font-bold">Well Stocked!</span>
+          </div>
+        </div>
+
+        <!-- Garrison Morale -->
+        <div class="bg-rose-50/90 border-2 border-rose-300 rounded-xl p-3.5 shadow-sm">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="font-bold text-base sm:text-lg text-rose-950 flex items-center gap-2">
+              <span class="text-2xl">🛡️</span> Castle Spirit (Morale)
+            </span>
+            <span class="bg-rose-200 text-rose-950 font-extrabold px-3 py-0.5 rounded-full text-base border border-rose-400">
+              <span id="morale-val">65</span>%
+            </span>
+          </div>
+          <div class="w-full h-4 bg-stone-200 rounded-full overflow-hidden border-2 border-rose-900/20 p-0.5">
+            <div id="morale-bar" class="progress-bar-fill h-full bg-gradient-to-r from-rose-600 to-pink-500 rounded-full" style="width: 65%;"></div>
+          </div>
+          <div class="text-xs font-semibold text-rose-900 mt-1 flex justify-between">
+            <span>Keep spirits above <strong>0%</strong> so guards don't give up!</span>
+            <span id="morale-status-tag" class="text-emerald-700 font-bold">Brave & Ready!</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Play Area: Storybook Map + Royal Choices -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left: Illustrated Interactive Map (7 cols) -->
+      <section class="lg:col-span-7 storybook-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-lg sm:text-xl font-black text-[#9e1b24] flex items-center gap-2">
+            <span>🗺️</span> Kingdom of Cilician Armenia
+          </h2>
+          <span class="text-xs font-bold bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full border border-emerald-300">
+            Tap any zone on the map!
+          </span>
+        </div>
+
+        <!-- Vibrant Storybook SVG Map -->
+        <div class="relative w-full rounded-xl overflow-hidden border-3 border-[#8c5828] bg-sky-200 shadow-inner">
+          <svg id="cilicia-map" viewBox="0 0 560 350" class="w-full h-auto block select-none" aria-label="Illustrated Map of Cilician Armenia">
+            <defs>
+              <!-- Sky & Mountain Gradients -->
+              <linearGradient id="skyMountains" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#bae6fd" />
+                <stop offset="100%" stop-color="#e0f2fe" />
+              </linearGradient>
+              <linearGradient id="foothillsGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#bef264" />
+                <stop offset="100%" stop-color="#86efac" />
+              </linearGradient>
+              <linearGradient id="valleyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#a3e635" />
+              </linearGradient>
+              <linearGradient id="seaWater" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+            </defs>
+
+            <!-- ==================== ZONE 1: TAURUS MOUNTAINS (NORTH) ==================== -->
+            <g id="region-gaban" class="map-region" onclick="selectActionFromMap('gaban')" onmouseenter="highlightRegion('gaban')" onmouseleave="clearHighlight()">
+              <rect x="0" y="0" width="560" height="120" fill="url(#skyMountains)" />
+
+              <!-- Cute Drifting Clouds -->
+              <g class="cloud-drift" opacity="0.9">
+                <circle cx="95" cy="24" r="11" fill="#ffffff" />
+                <circle cx="108" cy="22" r="14" fill="#ffffff" />
+                <circle cx="122" cy="25" r="10" fill="#ffffff" />
+              </g>
+              <g class="cloud-drift-slow" opacity="0.85">
+                <circle cx="430" cy="26" r="10" fill="#ffffff" />
+                <circle cx="443" cy="23" r="13" fill="#ffffff" />
+                <circle cx="456" cy="26" r="10" fill="#ffffff" />
+              </g>
+
+              <!-- Cartoon Snow-Capped Taurus Peaks -->
+              <polygon points="15,120 75,28 135,120" fill="#78716c" stroke="#44403c" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="57,55 75,28 93,55 83,50 75,58 67,50" fill="#ffffff" />
+
+              <polygon points="95,120 165,18 235,120" fill="#57534e" stroke="#292524" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="143,50 165,18 187,50 175,44 165,54 155,44" fill="#ffffff" />
+
+              <polygon points="325,120 395,22 465,120" fill="#78716c" stroke="#44403c" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="374,52 395,22 416,52 405,46 395,55 385,46" fill="#ffffff" />
+
+              <polygon points="425,120 490,32 555,120" fill="#57534e" stroke="#292524" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="471,58 490,32 509,58 498,53 490,60 482,53" fill="#ffffff" />
+
+              <!-- Gaban Mountain Fortress -->
+              <g transform="translate(242, 32)">
+                <rect x="6" y="14" width="64" height="34" rx="4" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+                <!-- Battlements -->
+                <rect x="6" y="8" width="12" height="8" fill="#b45309" stroke="#451a03" stroke-width="1.5"/>
+                <rect x="32" y="8" width="12" height="8" fill="#b45309" stroke="#451a03" stroke-width="1.5"/>
+                <rect x="58" y="8" width="12" height="8" fill="#b45309" stroke="#451a03" stroke-width="1.5"/>
+                <text x="38" y="31" text-anchor="middle" fill="#fef3c7" font-family="Cinzel, serif" font-size="10.5" font-weight="900">GABAN</text>
+                <text x="38" y="42" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="bold">🏔️ Fortress</text>
+              </g>
+
+              <!-- Winding Mountain Convoy Path + Little Supply Wagon -->
+              <path d="M 280 82 Q 252 112 280 142" fill="none" stroke="#78350f" stroke-width="4" stroke-dasharray="6,5" stroke-linecap="round"/>
+              <g class="cart-bob" transform="translate(253, 102)">
+                <rect x="0" y="4" width="16" height="9" rx="2" fill="#d97706" stroke="#451a03" stroke-width="1.5"/>
+                <circle cx="4" cy="14" r="3" fill="#292524"/>
+                <circle cx="12" cy="14" r="3" fill="#292524"/>
+                <text x="8" y="3" text-anchor="middle" font-size="8">🌾</text>
+              </g>
+
+              <!-- Zone Label Pill -->
+              <rect x="10" y="8" width="196" height="24" rx="12" fill="rgba(255,255,255,0.9)" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="108" y="24" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="bold">🏔️ 1. Taurus Mountains (North)</text>
+            </g>
+
+            <!-- ==================== ZONE 2: FOOTHILLS & CAPITAL SIS (CENTER) ==================== -->
+            <g id="region-feast" class="map-region" onclick="selectActionFromMap('feast')" onmouseenter="highlightRegion('feast')" onmouseleave="clearHighlight()">
+              <rect x="0" y="120" width="560" height="110" fill="url(#foothillsGrad)" stroke="#65a30d" stroke-width="1.5"/>
+
+              <!-- Rolling Green Foothill Curves -->
+              <path d="M 0 155 Q 110 130 220 155 T 560 150 L 560 230 L 0 230 Z" fill="#4ade80" opacity="0.45"/>
+
+              <!-- Cute Pine Trees -->
+              <g transform="translate(48, 175)">
+                <polygon points="10,0 0,18 20,18" fill="#15803d"/>
+                <polygon points="10,8 -2,26 22,26" fill="#166534"/>
+                <rect x="8" y="26" width="4" height="5" fill="#713f12"/>
+              </g>
+              <g transform="translate(485, 172)">
+                <polygon points="10,0 0,18 20,18" fill="#15803d"/>
+                <polygon points="10,8 -2,26 22,26" fill="#166534"/>
+                <rect x="8" y="26" width="4" height="5" fill="#713f12"/>
+              </g>
+
+              <!-- Mamluk Siege Blockade Ring & Tents -->
+              <ellipse cx="280" cy="176" rx="115" ry="42" fill="rgba(225, 29, 72, 0.14)" stroke="#be123c" stroke-width="2.5" stroke-dasharray="7,5" class="siege-ring"/>
+              <g transform="translate(396, 154)">
+                <rect x="0" y="0" width="142" height="34" rx="8" fill="#fff1f2" stroke="#be123c" stroke-width="1.5"/>
+                <text x="71" y="14" text-anchor="middle" fill="#9f1239" font-size="10" font-weight="bold">⚔️ Mamluk Blockade</text>
+                <text x="71" y="27" text-anchor="middle" fill="#be123c" font-size="9">Gen. Melik Ashraf</text>
+              </g>
+
+              <!-- Illustrated Royal Castle of Sis -->
+              <g transform="translate(238, 134)">
+                <!-- Castle Base -->
+                <rect x="12" y="24" width="60" height="36" rx="4" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+                <!-- Left & Right Towers -->
+                <rect x="6" y="14" width="16" height="46" rx="2" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+                <polygon points="4,14 14,2 24,14" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                <rect x="62" y="14" width="16" height="46" rx="2" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+                <polygon points="60,14 70,2 80,14" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+                <!-- Waving Royal Cilician Banner -->
+                <line x1="42" y1="24" x2="42" y2="4" stroke="#78350f" stroke-width="2"/>
+                <polygon points="42,4 62,9 42,14" fill="#dc2626" class="royal-flag"/>
+                <!-- Castle Gate & Label -->
+                <path d="M 35 60 L 35 47 A 7 7 0 0 1 49 47 L 49 60 Z" fill="#78350f"/>
+                <rect x="20" y="27" width="44" height="15" rx="4" fill="#9e1b24"/>
+                <text x="42" y="38" text-anchor="middle" fill="#ffffff" font-family="Cinzel, serif" font-size="11" font-weight="900">SIS</text>
+              </g>
+
+              <!-- Zone Label Pill -->
+              <rect x="10" y="128" width="182" height="24" rx="12" fill="rgba(255,255,255,0.9)" stroke="#15803d" stroke-width="1.5"/>
+              <text x="101" y="144" text-anchor="middle" fill="#166534" font-size="11" font-weight="bold">🏰 3. Citadel of Sis (Center)</text>
+            </g>
+
+            <!-- ==================== ZONE 3: CEYHAN RIVER PLAIN (SOUTH) ==================== -->
+            <g id="region-river" class="map-region" onclick="selectActionFromMap('river')" onmouseenter="highlightRegion('river')" onmouseleave="clearHighlight()">
+              <rect x="0" y="230" width="560" height="120" fill="url(#valleyGrad)" stroke="#65a30d" stroke-width="1.5"/>
+
+              <!-- Sparkling Mediterranean Sea Corner -->
+              <path d="M 0 282 Q 105 270 165 350 L 0 350 Z" fill="url(#seaWater)" stroke="#0369a1" stroke-width="2"/>
+              <text x="16" y="334" fill="#ffffff" font-size="11" font-weight="bold">🌊 Mediterranean Sea</text>
+
+              <!-- Golden Wheat & Farm Patches -->
+              <g transform="translate(365, 290)" opacity="0.85">
+                <rect x="0" y="0" width="45" height="24" rx="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <text x="22" y="16" text-anchor="middle" font-size="12">🌾🌾</text>
+              </g>
+              <g transform="translate(430, 268)" opacity="0.85">
+                <rect x="0" y="0" width="45" height="24" rx="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                <text x="22" y="16" text-anchor="middle" font-size="12">🌾🌾</text>
+              </g>
+
+              <!-- Winding Blue Ceyhan River -->
+              <path d="M 525 230 Q 415 268 320 278 T 135 322" fill="none" stroke="#0284c7" stroke-width="11" stroke-linecap="round"/>
+              <path d="M 525 230 Q 415 268 320 278 T 135 322" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" class="river-flow"/>
+              <text x="395" y="254" fill="#0c4a6e" font-size="11" font-weight="bold">💧 Ceyhan River</text>
+
+              <!-- Foraging Route from Sis -->
+              <path d="M 280 198 Q 295 238 315 274" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="5,4"/>
+
+              <!-- Anazarva Outpost -->
+              <g transform="translate(308, 266)">
+                <circle cx="10" cy="10" r="9" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+                <text x="10" y="14" text-anchor="middle" font-size="10">🏘️</text>
+                <rect x="22" y="0" width="72" height="20" rx="6" fill="rgba(255,255,255,0.9)" stroke="#78350f" stroke-width="1"/>
+                <text x="58" y="14" text-anchor="middle" fill="#451a03" font-size="10" font-weight="bold">Anazarva</text>
+              </g>
+
+              <!-- Tarsus (Fallen) -->
+              <g transform="translate(168, 270)">
+                <circle cx="10" cy="10" r="9" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                <text x="10" y="14" text-anchor="middle" font-size="10">🚩</text>
+                <rect x="22" y="0" width="96" height="20" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
+                <text x="70" y="14" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="bold">Tarsus (Fallen)</text>
+              </g>
+
+              <!-- Zone Label Pill -->
+              <rect x="10" y="238" width="205" height="24" rx="12" fill="rgba(255,255,255,0.9)" stroke="#ca8a04" stroke-width="1.5"/>
+              <text x="112" y="254" text-anchor="middle" fill="#854d0e" font-size="11" font-weight="bold">🌾 2. Ceyhan River Plain (South)</text>
+            </g>
+
+            <!-- ==================== ANIMATED BLIZZARD OVERLAY (MONTH 4) ==================== -->
+            <g id="blizzard-overlay" class="hidden" pointer-events="none">
+              <rect x="0" y="0" width="560" height="350" fill="rgba(224, 242, 254, 0.28)"/>
+              <text x="50" y="10" font-size="18" class="snowflake" style="animation-delay: 0s;">❄️</text>
+              <text x="130" y="10" font-size="16" class="snowflake" style="animation-delay: 0.7s;">❅</text>
+              <text x="210" y="10" font-size="20" class="snowflake" style="animation-delay: 1.4s;">❄️</text>
+              <text x="290" y="10" font-size="15" class="snowflake" style="animation-delay: 0.3s;">❆</text>
+              <text x="370" y="10" font-size="19" class="snowflake" style="animation-delay: 1.9s;">❄️</text>
+              <text x="450" y="10" font-size="16" class="snowflake" style="animation-delay: 1.1s;">❅</text>
+              <text x="515" y="10" font-size="18" class="snowflake" style="animation-delay: 2.3s;">❄️</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Map Helper Caption -->
+        <div id="region-caption" class="mt-2.5 text-sm font-medium text-stone-800 bg-amber-100/90 px-3.5 py-2 rounded-xl border border-amber-400 flex items-center gap-2">
+          <span class="text-lg">🧭</span>
+          <span><strong>Tip:</strong> Hover over an order or tap a map region to explore Cilician Armenia!</span>
+        </div>
+      </section>
+
+      <!-- Right: Royal Orders & Scout Forecast (5 cols) -->
+      <section class="lg:col-span-5 storybook-card rounded-2xl p-4 flex flex-col justify-between">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-[#9e1b24] mb-2.5 flex items-center gap-2">
+            <span>📜</span> Choose Your Weekly Order
+          </h2>
+
+          <!-- Scout & Weather Forecast Box -->
+          <div id="forecast-box" class="mb-3.5 p-3 rounded-xl bg-sky-100 border-2 border-sky-400 text-sm text-sky-950 shadow-sm">
+            <div class="font-bold text-xs uppercase tracking-wider text-sky-800 mb-0.5 flex items-center gap-1.5">
+              <span>🦅</span> Royal Scout Report
+            </div>
+            <p id="forecast-text" class="font-medium leading-snug">
+              Mountain passes are open! Watch out for Mamluk riders patrolling the southern river farms.
+            </p>
+          </div>
+
+          <!-- Big Kid-Friendly Choice Buttons -->
+          <div id="choices-container" class="space-y-3">
+            <!-- Choice 1: Gaban Convoy -->
+            <button
+              id="btn-gaban"
+              onclick="takeTurn('gaban')"
+              onmouseenter="highlightRegion('gaban')"
+              onmouseleave="clearHighlight()"
+              class="chunky-btn w-full text-left bg-sky-600 hover:bg-sky-500 border-sky-800 disabled:bg-stone-400 disabled:border-stone-500 disabled:cursor-not-allowed text-white rounded-xl p-3.5 shadow-md cursor-pointer">
+              <div class="flex justify-between items-center font-bold text-base">
+                <span>🏔️ 1. Mountain Convoy</span>
+                <div class="flex gap-1.5 text-xs">
+                  <span id="gaban-yield-badge" class="bg-amber-300 text-amber-950 font-extrabold px-2 py-0.5 rounded-full">+18 🌾</span>
+                  <span class="bg-rose-900/70 text-rose-100 font-bold px-2 py-0.5 rounded-full">-8% 🛡️</span>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-sky-100 mt-1 leading-snug">
+                Bring grain sleds from <strong>Gaban Fortress</strong>. 100% safe from raids, but cold climbs tire the guards!
+              </p>
+            </button>
+
+            <!-- Choice 2: Ceyhan River Forage -->
+            <button
+              id="btn-river"
+              onclick="takeTurn('river')"
+              onmouseenter="highlightRegion('river')"
+              onmouseleave="clearHighlight()"
+              class="chunky-btn w-full text-left bg-emerald-600 hover:bg-emerald-500 border-emerald-800 disabled:bg-stone-400 disabled:border-stone-500 disabled:cursor-not-allowed text-white rounded-xl p-3.5 shadow-md cursor-pointer">
+              <div class="flex justify-between items-center font-bold text-base">
+                <span>🌾 2. Forage River Plain</span>
+                <div class="flex gap-1.5 text-xs">
+                  <span class="bg-amber-300 text-amber-950 font-extrabold px-2 py-0.5 rounded-full">+22 🌾</span>
+                  <span id="river-risk-badge" class="bg-amber-950/60 text-amber-200 font-bold px-2 py-0.5 rounded-full">🎲 40% Raid</span>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-emerald-100 mt-1 leading-snug">
+                Sneak to the <strong>Ceyhan River</strong> farms. Big harvest, with a chance of a Mamluk ambush (<strong>-15% 🛡️</strong>)!
+              </p>
+            </button>
+
+            <!-- Choice 3: Garrison Feast & Rally -->
+            <button
+              id="btn-feast"
+              onclick="takeTurn('feast')"
+              onmouseenter="highlightRegion('feast')"
+              onmouseleave="clearHighlight()"
+              class="chunky-btn w-full text-left bg-rose-600 hover:bg-rose-500 border-rose-800 disabled:bg-stone-400 disabled:border-stone-500 disabled:cursor-not-allowed text-white rounded-xl p-3.5 shadow-md cursor-pointer">
+              <div class="flex justify-between items-center font-bold text-base">
+                <span>🍗 3. Royal Feast & Rally</span>
+                <div class="flex gap-1.5 text-xs">
+                  <span class="bg-rose-950/60 text-rose-100 font-bold px-2 py-0.5 rounded-full">-12 🌾</span>
+                  <span class="bg-emerald-300 text-emerald-950 font-extrabold px-2 py-0.5 rounded-full">+16% 🛡️</span>
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm text-rose-100 mt-1 leading-snug">
+                Throw a warm feast inside <strong>Sis</strong> with Duduk music and speeches to cheer up your defenders!
+              </p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Play Again Button (Shown on Win/Loss) -->
+        <div id="replay-container" class="hidden mt-4 pt-3 border-t-2 border-amber-900/15">
+          <button
+            onclick="resetGame()"
+            class="chunky-btn w-full py-3.5 px-4 rounded-xl font-bold text-lg bg-amber-500 hover:bg-amber-400 border-amber-700 text-amber-950 shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+            <span>🔄 Try Another Strategy!</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom: King Levon V Character Portrait + Story Chronicle -->
+    <section class="storybook-card rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+
+        <!-- Reactive Cartoon King Levon V Portrait -->
+        <div class="shrink-0 flex flex-col items-center">
+          <div id="king-portrait-frame" class="w-24 h-24 rounded-2xl bg-gradient-to-b from-amber-200 to-amber-400 border-3 border-[#8c5828] shadow-md flex items-center justify-center overflow-hidden relative">
+            <svg id="king-svg" viewBox="0 0 100 100" class="w-full h-full">
+              <!-- Royal Cape -->
+              <path d="M 15 95 Q 50 72 85 95 L 92 100 L 8 100 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>
+              <path d="M 24 95 Q 50 78 76 95" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="4,3"/>
+
+              <!-- Winter Blizzard Scarf (Toggled in Month 4) -->
+              <g id="king-scarf" class="hidden">
+                <rect x="28" y="68" width="44" height="13" rx="6" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+                <rect x="56" y="76" width="11" height="20" rx="4" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+              </g>
+
+              <!-- Face -->
+              <circle cx="50" cy="48" r="22" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+              <!-- Curly Royal Beard & Hair -->
+              <path d="M 28 45 Q 25 32 34 28 L 66 28 Q 75 32 72 45" fill="none" stroke="#451a03" stroke-width="5" stroke-linecap="round"/>
+              <path d="M 32 56 Q 50 74 68 56" fill="none" stroke="#451a03" stroke-width="4.5" stroke-linecap="round"/>
+
+              <!-- Golden Crown of Cilician Armenia -->
+              <polygon points="30,30 30,14 40,22 50,11 60,22 70,14 70,30" fill="#facc15" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="50" cy="21" r="2.5" fill="#dc2626"/>
+              <circle cx="38" cy="24" r="2" fill="#2563eb"/>
+              <circle cx="62" cy="24" r="2" fill="#16a34a"/>
+
+              <!-- Eyes -->
+              <circle cx="42" cy="44" r="2.8" fill="#1c1917"/>
+              <circle cx="58" cy="44" r="2.8" fill="#1c1917"/>
+              <circle cx="43" cy="43" r="1" fill="#ffffff"/>
+              <circle cx="59" cy="43" r="1" fill="#ffffff"/>
+
+              <!-- Dynamic Mouth Expressions -->
+              <path id="king-mouth-happy" d="M 43 54 Q 50 61 57 54" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+              <path id="king-mouth-worried" class="hidden" d="M 43 58 Q 50 52 57 58" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse id="king-mouth-cheer" class="hidden" cx="50" cy="56" rx="6" ry="5" fill="#991b1b"/>
+
+              <!-- Worry Sweat Drop -->
+              <path id="king-sweat" class="hidden" d="M 68 35 Q 72 41 68 44 Q 64 41 68 35 Z" fill="#38bdf8"/>
+            </svg>
+          </div>
+          <span id="king-mood-badge" class="mt-1.5 text-xs font-bold bg-amber-200 text-amber-950 px-2.5 py-0.5 rounded-full border border-amber-400">
+            King Levon V
+          </span>
+        </div>
+
+        <!-- Story Chronicle Box -->
+        <div class="flex-1 w-full">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-base sm:text-lg font-black text-[#9e1b24] flex items-center gap-1.5">
+              <span>📖</span> Royal Story Chronicle
+            </h2>
+            <span class="text-xs font-bold text-stone-500">Winter 1374–1375</span>
+          </div>
+          <div id="log" class="bg-amber-50 border-2 border-amber-300 rounded-xl p-3.5 text-base leading-relaxed text-stone-800 min-h-[82px] shadow-inner">
+            <strong>Welcome, King Levon V!</strong> Mamluk forces have surrounded our capital of <strong>Sis</strong>. Each week our garrison eats <strong>8 Grain</strong>. Pick an order above to survive all <strong>20 weeks</strong> until spring!
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. RICH MULTI-INSTRUMENT WEB AUDIO API: ARMENIAN FOLK SOUNDTRACK & SFX
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let isMusicPlaying = false;
+    let musicTimer = null;
+    let melodyStep = 0;
+
+    // Duduk continuous voice nodes for expressive legato & vibrato
+    let dudukOsc1 = null;
+    let dudukOsc2 = null;
+    let dudukFilter = null;
+    let dudukGain = null;
+    let vibratoOsc = null;
+    let vibratoGain = null;
+
+    // Armenian D Hijaz / D Kurd / Shalakho folk scale frequencies
+    const NOTES = {
+      D2: 73.42, A2: 110.00,
+      D3: 146.83, G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63,
+      D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00,
+      A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33, Eb5: 622.25, F5: 698.46
+    };
+
+    // Section A: Soulful, lyrical Duduk & Oud Verse in D Hijaz (24 eighth-note steps = 4 bars of 6/8)
+    const verseSection = [
+      // Bar 1
+      { note: NOTES.D4,  len: 2, oud: NOTES.D3, drum: 'dum' },
+      { note: null,      len: 1, oud: NOTES.A3, drum: 'shh' },
+      { note: NOTES.Fs4, len: 1, oud: NOTES.D3, drum: 'tek' },
+      { note: NOTES.G4,  len: 1, oud: NOTES.A3, drum: 'shh' },
+      { note: NOTES.A4,  len: 1, oud: NOTES.D3, drum: 'tek' },
+      // Bar 2
+      { note: NOTES.Bb4, len: 2, oud: NOTES.G3, drum: 'dum' },
+      { note: null,      len: 1, oud: NOTES.D3, drum: 'shh' },
+      { note: NOTES.A4,  len: 1, oud: NOTES.G3, drum: 'tek' },
+      { note: NOTES.G4,  len: 1, oud: NOTES.D3, drum: 'shh' },
+      { note: NOTES.Fs4, len: 1, oud: NOTES.A3, drum: 'tek' },
+      // Bar 3
+      { note: NOTES.G4,  len: 2, oud: NOTES.C4, drum: 'dum' },
+      { note: null,      len: 1, oud: NOTES.G3, drum: 'shh' },
+      { note: NOTES.Fs4, len: 1, oud: NOTES.Bb3, drum: 'tek' },
+      { note: NOTES.Eb4, len: 1, oud: NOTES.A3, drum: 'shh' },
+      { note: NOTES.Fs4, len: 1, oud: NOTES.G3, drum: 'tek' },
+      // Bar 4
+      { note: NOTES.D4,  len: 3, oud: NOTES.D3, drum: 'dum' },
+      { note: null,      len: 1, oud: NOTES.A3, drum: 'tek' },
+      { note: NOTES.A3,  len: 1, oud: NOTES.D3, drum: 'shh' },
+      { note: NOTES.D4,  len: 1, oud: NOTES.A3, drum: 'tek' }
+    ];
+
+    // Section B: Lively, joyful Armenian Kochari / Tamzara Folk Dance Chorus (24 steps = 4 bars of 6/8)
+    const danceSection = [
+      // Bar 5
+      { note: NOTES.A4,  len: 1, oud: NOTES.D3, drum: 'dum' },
+      { note: NOTES.A4,  len: 1, oud: NOTES.A3, drum: 'shh' },
+      { note: NOTES.Bb4, len: 1, oud: NOTES.D3, drum: 'tek' },
+      { note: NOTES.C5,  len: 1, oud: NOTES.A3, drum: 'dum' },
+      { note: NOTES.Bb4, len: 1, oud: NOTES.D3, drum: 'shh' },
+      { note: NOTES.A4,  len: 1, oud: NOTES.A3, drum: 'tek' },
+      // Bar 6
+      { note: NOTES.D5,  len: 2, oud: NOTES.G3, drum: 'dum' },
+      { note: null,      len: 1, oud: NOTES.D3, drum: 'shh' },
+      { note: NOTES.C5,  len: 1, oud: NOTES.G3, drum: 'tek' },
+      { note: NOTES.Bb4, len: 1, oud: NOTES.D3, drum: 'shh' },
+      { note: NOTES.A4,  len: 1, oud: NOTES.A3, drum: 'tek' },
+      // Bar 7
+      { note: NOTES.Bb4, len: 1, oud: NOTES.G3, drum: 'dum' },
+      { note: NOTES.A4,  len: 1, oud: NOTES.D3, drum: 'shh' },
+      { note: NOTES.G4,  len: 1, oud: NOTES.G3, drum: 'tek' },
+      { note: NOTES.Fs4, len: 1, oud: NOTES.A3, drum: 'dum' },
+      { note: NOTES.G4,  len: 1, oud: NOTES.D3, drum: 'shh' },
+      { note: NOTES.A4,  len: 1, oud: NOTES.A3, drum: 'tek' },
+      // Bar 8
+      { note: NOTES.G4,  len: 1, oud: NOTES.D3, drum: 'dum' },
+      { note: NOTES.Fs4, len: 1, oud: NOTES.A3, drum: 'shh' },
+      { note: NOTES.Eb4, len: 1, oud: NOTES.D3, drum: 'tek' },
+      { note: NOTES.D4,  len: 2, oud: NOTES.D3, drum: 'dum' },
+      { note: null,      len: 1, oud: NOTES.A3, drum: 'tek' }
+    ];
+
+    // Full 48-step song cycle (Verse -> Joyful Dance Chorus)
+    const fullSong = [...verseSection, ...danceSection];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function setupDudukVoice() {
+      if (!audioCtx || dudukOsc1) return;
+      const now = audioCtx.currentTime;
+
+      // Dual warm oscillators (sawtooth + triangle) through a warm apricot-wood lowpass filter
+      dudukOsc1 = audioCtx.createOscillator();
+      dudukOsc2 = audioCtx.createOscillator();
+      dudukFilter = audioCtx.createBiquadFilter();
+      dudukGain = audioCtx.createGain();
+
+      // Gentle expressive vibrato LFO (5.2 Hz)
+      vibratoOsc = audioCtx.createOscillator();
+      vibratoGain = audioCtx.createGain();
+      vibratoOsc.type = 'sine';
+      vibratoOsc.frequency.setValueAtTime(5.2, now);
+      vibratoGain.gain.setValueAtTime(3.2, now); // +/- 3.2 Hz expressive woodwind shimmer
+
+      dudukOsc1.type = 'sawtooth';
+      dudukOsc2.type = 'triangle';
+      dudukOsc1.frequency.setValueAtTime(NOTES.D4, now);
+      dudukOsc2.frequency.setValueAtTime(NOTES.D4 * 1.002, now); // Subtle chorus warmth
+
+      dudukFilter.type = 'lowpass';
+      dudukFilter.frequency.setValueAtTime(920, now);
+      dudukFilter.Q.setValueAtTime(2.4, now);
+
+      dudukGain.gain.setValueAtTime(0.0001, now);
+
+      vibratoOsc.connect(vibratoGain);
+      vibratoGain.connect(dudukOsc1.frequency);
+      vibratoGain.connect(dudukOsc2.frequency);
+
+      dudukOsc1.connect(dudukFilter);
+      dudukOsc2.connect(dudukFilter);
+      dudukFilter.connect(dudukGain);
+      dudukGain.connect(masterGain);
+
+      vibratoOsc.start(now);
+      dudukOsc1.start(now);
+      dudukOsc2.start(now);
+    }
+
+    function teardownDudukVoice() {
+      if (!dudukOsc1) return;
+      try {
+        const now = audioCtx.currentTime;
+        dudukGain.gain.cancelScheduledValues(now);
+        dudukGain.gain.setTargetAtTime(0.0001, now, 0.04);
+        setTimeout(() => {
+          if (dudukOsc1) {
+            try { dudukOsc1.stop(); dudukOsc2.stop(); vibratoOsc.stop(); } catch (e) {}
+            dudukOsc1 = null;
+            dudukOsc2 = null;
+            vibratoOsc = null;
+            dudukFilter = null;
+            dudukGain = null;
+          }
+        }, 120);
+      } catch (e) {
+        dudukOsc1 = null;
+      }
+    }
+
+    // Auto-start gentle music on first user click anywhere if they haven't turned it off
+    let hasInteracted = false;
+    function initAudioOnFirstGesture() {
+      if (!hasInteracted) {
+        hasInteracted = true;
+        ensureAudioContext();
+        startArmenianMusic();
+      }
+    }
+
+    function toggleMusic(event) {
+      if (event) event.stopPropagation();
+      hasInteracted = true;
+      ensureAudioContext();
+      if (isMusicPlaying) {
+        stopArmenianMusic();
+      } else {
+        startArmenianMusic();
+      }
+    }
+
+    function startArmenianMusic() {
+      if (isMusicPlaying) return;
+      ensureAudioContext();
+      setupDudukVoice();
+      isMusicPlaying = true;
+      document.getElementById('music-status').innerText = "Music: ON";
+      document.getElementById('music-icon').innerText = "🎶";
+      playNextMelodyNote();
+    }
+
+    function stopArmenianMusic() {
+      isMusicPlaying = false;
+      clearTimeout(musicTimer);
+      teardownDudukVoice();
+      document.getElementById('music-status').innerText = "Music: OFF";
+      document.getElementById('music-icon').innerText = "🔇";
+      document.getElementById('music-section-label').innerText = "Duduk & Oud";
+    }
+
+    // Dynamic tempo based on game state (livelier during Dance Chorus or high morale!)
+    function getStepDurationMs() {
+      const inChorus = (melodyStep % fullSong.length) >= verseSection.length;
+      if (gameOver && grain > 0 && morale > 0) return 175; // Celebratory fast Kochari!
+      if (morale <= 25) return inChorus ? 235 : 265; // Slightly slower when tense
+      return inChorus ? 195 : 225; // Upbeat 6/8 folk groove
+    }
+
+    function playNextMelodyNote() {
+      if (!isMusicPlaying || !audioCtx) return;
+
+      const idx = melodyStep % fullSong.length;
+      const step = fullSong[idx];
+      const now = audioCtx.currentTime;
+      const stepSec = getStepDurationMs() / 1000;
+
+      // Update tiny musical badge on the Music button
+      if (idx === 0) {
+        document.getElementById('music-section-label').innerText = "🎶 Duduk Verse";
+      } else if (idx === verseSection.length) {
+        document.getElementById('music-section-label').innerText = "💃 Kochari Dance";
+      }
+
+      // 1. Expressive Duduk Legato Lead
+      if (step.note && dudukOsc1 && dudukGain) {
+        // Smooth portamento glide to the new note
+        dudukOsc1.frequency.cancelScheduledValues(now);
+        dudukOsc2.frequency.cancelScheduledValues(now);
+        dudukOsc1.frequency.setTargetAtTime(step.note, now, 0.022);
+        dudukOsc2.frequency.setTargetAtTime(step.note * 1.0025, now, 0.022);
+
+        // Warm breath swell envelope
+        const noteDuration = step.len * stepSec;
+        dudukGain.gain.cancelScheduledValues(now);
+        dudukGain.gain.setTargetAtTime(0.085, now, 0.035);
+        dudukGain.gain.setTargetAtTime(0.055, now + noteDuration * 0.65, 0.08);
+      }
+
+      // 2. Plucked Oud / Tar String Accompaniment
+      if (step.oud) {
+        playOudPluck(step.oud, idx % 3 === 0 ? 0.075 : 0.048, stepSec * 1.8);
+      }
+
+      // 3. Deep D2 Drone Root on start of each 6/8 measure
+      if (idx % 6 === 0) {
+        playOudPluck(NOTES.D2, 0.09, stepSec * 5.2);
+      }
+
+      // 4. Dhol Bass Drum & Def Tambourine Rhythm
+      if (step.drum === 'dum') {
+        playDholDum(0.11);
+      } else if (step.drum === 'tek') {
+        playDholTek(0.055);
+      } else if (step.drum === 'shh') {
+        playDefJingle(0.024);
+      }
+
+      melodyStep++;
+      musicTimer = setTimeout(playNextMelodyNote, getStepDurationMs());
+    }
+
+    // Plucked string synthesis (Oud / Tar)
+    function playOudPluck(freq, vol, duration) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+
+      // Pluck brightness sweep (bright attack -> warm wood decay)
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(freq * 5.5, now);
+      filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + duration);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    }
+
+    // Punchy Dhol Bass Beat ("Dum")
+    function playDholDum(vol) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(135, now);
+      osc.frequency.exponentialRampToValueAtTime(46, now + 0.16);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    // Crisp Dhol Rim Slap ("Tek")
+    function playDholTek(vol) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(410, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.075);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    }
+
+    // Metallic Def / Tambourine Jingle ("Shh")
+    function playDefJingle(vol) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.055);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(6800, now);
+      bandpass.Q.setValueAtTime(2.5, now);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+      noise.connect(bandpass);
+      bandpass.connect(gain);
+      gain.connect(masterGain);
+      noise.start(now);
+    }
+
+    // Fun Interactive Sound Effects
+    function playSfx(type) {
+      ensureAudioContext();
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+
+      if (type === 'grain') {
+        [NOTES.D4, NOTES.Fs4, NOTES.A4, NOTES.D5].forEach((freq, idx) => {
+          playOudPluck(freq, 0.13, 0.35);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+          gain.gain.setValueAtTime(0.11, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.25);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.26);
+        });
+      } else if (type === 'raid') {
+        playDholDum(0.22);
+        [95, 72].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          osc.frequency.exponentialRampToValueAtTime(36, now + idx * 0.14 + 0.28);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.3);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.32);
+        });
+      } else if (type === 'feast') {
+        [NOTES.D4, NOTES.Fs4, NOTES.A4, NOTES.D5].forEach((freq, idx) => {
+          setTimeout(() => playOudPluck(freq, 0.14, 0.55), idx * 55);
+        });
+      } else if (type === 'victory') {
+        const fanfare = [
+          { f: NOTES.D4, t: 0, d: 0.16 },
+          { f: NOTES.Fs4, t: 0.15, d: 0.16 },
+          { f: NOTES.A4, t: 0.30, d: 0.16 },
+          { f: NOTES.D5, t: 0.46, d: 0.65 }
+        ];
+        fanfare.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.17, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.05);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. 20-WEEK CAMPAIGN STATE & KID-FRIENDLY HISTORY MECHANICS
+    // =========================================================================
+    const MAX_TURNS = 20;
+    let turn = 1;
+    let grain = 60;
+    let morale = 65;
+    let gameOver = false;
+
+    const weekTimeline = [
+      { label: "Nov 1374 • Wk 1",  season: "🍂 Late Autumn" },
+      { label: "Nov 1374 • Wk 2",  season: "🍂 Late Autumn" },
+      { label: "Dec 1374 • Wk 3",  season: "🍂 Late Autumn" },
+      { label: "Dec 1374 • Wk 4",  season: "❄️ Early Winter" },
+      { label: "Dec 1374 • Wk 5",  season: "❄️ Early Winter" },
+      { label: "Dec 1374 • Wk 6",  season: "❄️ Early Winter" },
+      { label: "Jan 1375 • Wk 7",  season: "🌨️ Deep Winter" },
+      { label: "Jan 1375 • Wk 8",  season: "🌨️ Deep Winter" },
+      { label: "Jan 1375 • Wk 9",  season: "🌨️ Deep Winter" },
+      { label: "Jan 1375 • Wk 10", season: "🌨️ Deep Winter" },
+      { label: "Feb 1375 • Wk 11", season: "🌨️ Deep Winter" },
+      { label: "Feb 1375 • Wk 12", season: "❄️ Blizzard Peak" },
+      { label: "Feb 1375 • Wk 13", season: "❄️ Late Winter" },
+      { label: "Feb 1375 • Wk 14", season: "❄️ Late Winter" },
+      { label: "Mar 1375 • Wk 15", season: "❄️ Late Winter" },
+      { label: "Mar 1375 • Wk 16", season: "🌱 Early Spring" },
+      { label: "Mar 1375 • Wk 17", season: "🌱 Early Spring" },
+      { label: "Mar 1375 • Wk 18", season: "🌱 Early Spring" },
+      { label: "Apr 1375 • Wk 19", season: "🌸 Spring Thaw" },
+      { label: "Apr 1375 • Wk 20", season: "🌸 Spring Thaw" }
+    ];
+
+    const regionInfo = {
+      gaban: "🏔️ <strong>Gaban Fortress:</strong> High in the snowy Taurus Mountains! Mamluk horses can't climb up here, so grain convoys are always safe.",
+      river: "🌾 <strong>Ceyhan River Plain:</strong> Sunny farmland down south near Anazarva. Lots of grain, but Mamluk scouts patrol the roads!",
+      feast: "🏰 <strong>Royal Citadel of Sis:</strong> Our capital city! Hosting a warm feast with Armenian music keeps our brave soldiers hopeful."
+    };
+
+    function highlightRegion(regionKey) {
+      clearHighlight();
+      const el = document.getElementById(`region-${regionKey}`);
+      if (el) el.classList.add('region-active');
+      const caption = document.getElementById('region-caption');
+      if (caption && regionInfo[regionKey]) {
+        caption.innerHTML = `<span class="text-lg">🗺️</span><span>${regionInfo[regionKey]}</span>`;
+      }
+    }
+
+    function clearHighlight() {
+      document.querySelectorAll('.map-region').forEach(el => el.classList.remove('region-active'));
+      const caption = document.getElementById('region-caption');
+      if (caption) {
+        caption.innerHTML = `<span class="text-lg">🧭</span><span><strong>Tip:</strong> Hover over an order or tap a map region to explore Cilician Armenia!</span>`;
+      }
+    }
+
+    function selectActionFromMap(action) {
+      if (gameOver) return;
+      takeTurn(action);
+    }
+
+    function takeTurn(action) {
+      if (gameOver) return;
+
+      const currentWeek = weekTimeline[turn - 1];
+      let msg = `<div class="pop-in"><strong>📅 Week ${turn} (${currentWeek.label}):</strong> `;
+
+      const isSnowWeek = (turn === 6 || turn === 12);
+      const raidChance = (turn === 18) ? 0.70 : 0.40;
+
+      // Historical & Seasonal Events across the 20-week siege
+      if (turn === 3) {
+        msg += `<span class="inline-block bg-rose-100 text-rose-900 font-bold px-2 py-0.5 rounded border border-rose-300">⚔️ Mamluk General Melik Ashraf tightens the blockade! (-10 Grain)</span> `;
+        grain -= 10;
+      } else if (turn === 6) {
+        msg += `<span class="inline-block bg-sky-100 text-sky-900 font-bold px-2 py-0.5 rounded border border-sky-300">🌨️ Early mountain snowfall slows Gaban sleds! (Half Gaban grain)</span> `;
+      } else if (turn === 9) {
+        msg += `<span class="inline-block bg-emerald-100 text-emerald-900 font-bold px-2 py-0.5 rounded border border-emerald-300">🧺 Friendly Armenian villagers sneak baskets of dried fruit &amp; wheat into Sis! (+15 Grain)</span> `;
+        grain += 15;
+      } else if (turn === 12) {
+        msg += `<span class="inline-block bg-sky-100 text-sky-900 font-bold px-2 py-0.5 rounded border border-sky-300">❄️ Massive Taurus Blizzard! Heavy snow cuts Gaban sled loads in half!</span> `;
+      } else if (turn === 15) {
+        msg += `<span class="inline-block bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded border border-amber-300">🎶 Royal Minstrels play uplifting Duduk songs on the castle walls! (+12% Morale)</span> `;
+        morale = Math.min(100, morale + 12);
+      } else if (turn === 18) {
+        msg += `<span class="inline-block bg-rose-100 text-rose-900 font-bold px-2 py-0.5 rounded border border-rose-300">🐎 Final Mamluk Spring Push! Extra cavalry patrol the river plains!</span> `;
+      }
+
+      // Player Choices
+      if (action === 'gaban') {
+        const gained = isSnowWeek ? 9 : 18;
+        grain += gained;
+        morale -= 8;
+        playSfx('grain');
+        msg += `Supply sleds marched down from <strong>Gaban Fortress</strong> (<strong>+${gained} 🌾 Grain</strong>, <strong>-8% 🛡️ Morale</strong> from the chilly mountain hike). `;
+      } else if (action === 'river') {
+        grain += 22;
+        if (Math.random() < raidChance) {
+          morale -= 15;
+          playSfx('raid');
+          msg += `Foragers gathered <strong>+22 🌾 Grain</strong> by the Ceyhan River, <span class="text-rose-700 font-bold">but Mamluk scouts ambushed them! (-15% 🛡️ Morale)</span> `;
+        } else {
+          playSfx('grain');
+          msg += `Our sneaky foragers tiptoed past Mamluk patrols along the Ceyhan River and brought back <strong>+22 🌾 Grain</strong> safely! `;
+        }
+      } else if (action === 'feast') {
+        grain -= 12;
+        morale = Math.min(100, morale + 16);
+        playSfx('feast');
+        msg += `You threw a joyful <strong>Royal Feast</strong> inside Sis with music and warm bread (<strong>-12 🌾 Grain</strong>, <strong>+16% 🛡️ Morale</strong>)! `;
+      }
+
+      // Weekly Garrison Food Upkeep
+      grain -= 8;
+      msg += `Our garrison ate <strong>8 🌾 Grain</strong>.`;
+
+      // Clamp values
+      grain = Math.max(0, grain);
+      morale = Math.max(0, Math.min(100, morale));
+
+      // Check Win or Loss
+      if (grain <= 0 || morale <= 0) {
+        const reason = grain <= 0
+          ? "our royal granaries ran out of food"
+          : "our tired defenders lost hope and had to open the gates";
+        playSfx('raid');
+        msg += `<div class="mt-3 p-3 rounded-xl bg-rose-100 border-2 border-rose-400 text-rose-950">
+                  <strong>🏰 Oh no! The Gates of Sis Fell (Week ${turn} of 20):</strong> In ${currentWeek.label}, ${reason}. Just like in real history in April 1375, King Levon V had to surrender. <em>Click below to try a new strategy!</em>
+                </div></div>`;
+        endGame(false);
+      } else if (turn === MAX_TURNS) {
+        playSfx('victory');
+        launchConfetti();
+        msg += `<div class="mt-3 p-3 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-emerald-950">
+                  <strong>🎉 HURRAY! YOU HELD SIS FOR ALL 20 WEEKS!</strong> Spring arrived in April 1375 with <strong>${grain} 🌾 Grain</strong> and <strong>${morale}% 🛡️ Morale</strong>! <em>(Fun History Fact: You beat the odds! In real history, after a long winter siege without outside help, Sis fell to the Mamluks in April 1375.)</em>
+                </div></div>`;
+        endGame(true);
+      } else {
+        turn++;
+        msg += `</div>`;
+      }
+
+      updateUI(msg);
+    }
+
+    function updateUI(logHtml) {
+      const currentWeek = weekTimeline[turn - 1];
+      document.getElementById('month-label').innerText = `Week ${turn} / ${MAX_TURNS}`;
+      document.getElementById('calendar-date').innerText = currentWeek.label;
+      document.getElementById('season-label').innerText = currentWeek.season;
+
+      // Numbers & Progress Bars
+      document.getElementById('grain-val').innerText = grain;
+      document.getElementById('morale-val').innerText = morale;
+
+      const grainPercent = Math.min(100, (grain / 100) * 100);
+      const grainBar = document.getElementById('grain-bar');
+      grainBar.style.width = `${grainPercent}%`;
+      const grainTag = document.getElementById('grain-status-tag');
+      if (grain <= 16) {
+        grainBar.className = "progress-bar-fill h-full bg-red-600 rounded-full";
+        grainTag.innerText = "⚠️ Low Food!";
+        grainTag.className = "text-red-700 font-extrabold";
+      } else {
+        grainBar.className = "progress-bar-fill h-full bg-gradient-to-r from-amber-500 to-yellow-400 rounded-full";
+        grainTag.innerText = "Well Stocked!";
+        grainTag.className = "text-emerald-700 font-bold";
+      }
+
+      const moraleBar = document.getElementById('morale-bar');
+      moraleBar.style.width = `${morale}%`;
+      const moraleTag = document.getElementById('morale-status-tag');
+      if (morale <= 25) {
+        moraleBar.className = "progress-bar-fill h-full bg-red-600 rounded-full";
+        moraleTag.innerText = "⚠️ Low Spirits!";
+        moraleTag.className = "text-red-700 font-extrabold";
+      } else {
+        moraleBar.className = "progress-bar-fill h-full bg-gradient-to-r from-rose-600 to-pink-500 rounded-full";
+        moraleTag.innerText = "Brave & Ready!";
+        moraleTag.className = "text-emerald-700 font-bold";
+      }
+
+      // Blizzard Map Effect & King Levon V Scarf
+      const blizzardOverlay = document.getElementById('blizzard-overlay');
+      const kingScarf = document.getElementById('king-scarf');
+      if ((turn === 6 || turn === 12) && !gameOver) {
+        blizzardOverlay.classList.remove('hidden');
+        kingScarf.classList.remove('hidden');
+      } else {
+        blizzardOverlay.classList.add('hidden');
+        kingScarf.classList.add('hidden');
+      }
+
+      updateKingExpression();
+
+      // Update Scout Forecast Box & Action Badges
+      const forecastBox = document.getElementById('forecast-box');
+      const forecastText = document.getElementById('forecast-text');
+      const gabanBadge = document.getElementById('gaban-yield-badge');
+      const riverRiskBadge = document.getElementById('river-risk-badge');
+
+      gabanBadge.innerText = "+18 🌾";
+      riverRiskBadge.innerText = "🎲 40% Raid";
+
+      if (!gameOver) {
+        if (turn === 3) {
+          forecastBox.className = "mb-3.5 p-3 rounded-xl bg-rose-100 border-2 border-rose-400 text-sm text-rose-950 shadow-sm";
+          forecastText.innerHTML = "<strong>⚠️ Watch Out (Week 3):</strong> Mamluk General Melik Ashraf is tightening his blockade! We will lose <strong>-10 Grain</strong> this week.";
+        } else if (turn === 6) {
+          forecastBox.className = "mb-3.5 p-3 rounded-xl bg-sky-100 border-2 border-sky-500 text-sm text-sky-950 shadow-sm";
+          forecastText.innerHTML = "<strong>🌨️ Early Snowfall (Week 6):</strong> Heavy snow is slowing the Taurus Mountains! Gaban Convoys only bring <strong>+9 Grain</strong> this week.";
+          gabanBadge.innerText = "+9 🌾 (Snow)";
+        } else if (turn === 9) {
+          forecastBox.className = "mb-3.5 p-3 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-sm text-emerald-950 shadow-sm";
+          forecastText.innerHTML = "<strong>🧺 Secret Villager Aid (Week 9):</strong> Loyal Cilician farmers are sneaking <strong>+15 bonus Grain</strong> up the mountain paths this week!";
+        } else if (turn === 12) {
+          forecastBox.className = "mb-3.5 p-3 rounded-xl bg-sky-100 border-2 border-sky-500 text-sm text-sky-950 shadow-sm";
+          forecastText.innerHTML = "<strong>❄️ Blizzard Warning (Week 12):</strong> A fierce blizzard is blowing across the Taurus peaks! Gaban Convoys yield <strong>+9 Grain</strong> this week.";
+          gabanBadge.innerText = "+9 🌾 (Snow)";
+        } else if (turn === 15) {
+          forecastBox.className = "mb-3.5 p-3 rounded-xl bg-amber-100 border-2 border-amber-500 text-sm text-amber-950 shadow-sm";
+          forecastText.innerHTML = "<strong>🎶 Royal Minstrels (Week 15):</strong> Traveling Armenian musicians are boosting castle spirits for <strong>+12% bonus Morale</strong> this week!";
+        } else if (turn === 18) {
+          forecastBox.className = "mb-3.5 p-3 rounded-xl bg-rose-100 border-2 border-rose-400 text-sm text-rose-950 shadow-sm";
+          forecastText.innerHTML = "<strong>🐎 Heavy Patrols (Week 18):</strong> Mamluk cavalry are swarming the Ceyhan River! Foraging there has a <strong>70% raid chance</strong> this week.";
+          riverRiskBadge.innerText = "⚠️ 70% Raid";
+        } else if (turn === 20) {
+          forecastBox.className = "mb-3.5 p-3 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-sm text-emerald-950 shadow-sm";
+          forecastText.innerHTML = "<strong>🌸 Final Week (Week 20):</strong> Survive this last week of April 1375 and spring will save Sis!";
+        } else {
+          forecastBox.className = "mb-3.5 p-3 rounded-xl bg-sky-100 border-2 border-sky-400 text-sm text-sky-950 shadow-sm";
+          forecastText.innerHTML = "Mountain passes are clear! Watch out for Mamluk riders patrolling the southern river farms.";
+        }
+      }
+
+      document.getElementById('log').innerHTML = logHtml;
+    }
+
+    function updateKingExpression() {
+      const happy = document.getElementById('king-mouth-happy');
+      const worried = document.getElementById('king-mouth-worried');
+      const cheer = document.getElementById('king-mouth-cheer');
+      const sweat = document.getElementById('king-sweat');
+      const badge = document.getElementById('king-mood-badge');
+
+      happy.classList.add('hidden');
+      worried.classList.add('hidden');
+      cheer.classList.add('hidden');
+      sweat.classList.add('hidden');
+
+      if (gameOver && grain > 0 && morale > 0) {
+        cheer.classList.remove('hidden');
+        badge.innerText = "👑 Victorious!";
+      } else if (grain <= 20 || morale <= 25) {
+        worried.classList.remove('hidden');
+        sweat.classList.remove('hidden');
+        badge.innerText = "😰 Worried!";
+      } else {
+        happy.classList.remove('hidden');
+        badge.innerText = "😊 King Levon V";
+      }
+    }
+
+    function endGame(won) {
+      gameOver = true;
+      document.querySelectorAll('#choices-container button').forEach(btn => {
+        btn.disabled = true;
+      });
+      document.getElementById('replay-container').classList.remove('hidden');
+    }
+
+    function resetGame() {
+      turn = 1;
+      grain = 60;
+      morale = 65;
+      gameOver = false;
+
+      document.querySelectorAll('#choices-container button').forEach(btn => {
+        btn.disabled = false;
+      });
+      document.getElementById('replay-container').classList.add('hidden');
+      clearHighlight();
+
+      const startMsg = `<strong>Welcome back, King Levon V!</strong> Mamluk forces have surrounded our capital of <strong>Sis</strong>. Each week our garrison eats <strong>8 Grain</strong>. Pick an order above to survive all <strong>20 weeks</strong> until spring!`;
+      updateUI(startMsg);
+    }
+
+    // =========================================================================
+    // 3. CELEBRATORY CONFETTI ANIMATION ON VICTORY
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#facc15', '#dc2626', '#2563eb', '#16a34a', '#f97316', '#ec4899'];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.5 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vRot: -6 + Math.random() * 12
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 180) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animateConfetti();
+    }
+  </script>
+</body>
+</html>

@@ -109,13 +109,14 @@ section{position:relative}
 
 /* grid + cards */
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:clamp(1.2rem,2.5vw,2rem)}
-.card{position:relative}
+.card{position:relative;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.card:hover,.card:focus-within{transform:translateY(-12px) rotate(-.6deg)}
 .card a.card-link{display:flex;flex-direction:column;height:100%;text-decoration:none;color:var(--ink);border-radius:var(--radius);padding:12px;background:url("../img/parchment.svg") center/420px,var(--parch);border:2px solid var(--gold-d);box-shadow:0 0 0 3px var(--crimson-dd),0 0 0 5px var(--gold),0 14px 30px rgba(0,0,0,.5);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;position:relative;overflow:hidden;animation:dealin .7s both}
 .card:nth-child(2) a.card-link{animation-delay:.07s}.card:nth-child(3) a.card-link{animation-delay:.14s}.card:nth-child(4) a.card-link{animation-delay:.21s}
 @keyframes dealin{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
 .card a.card-link::before{content:"";position:absolute;inset:5px;border:1px solid rgba(123,15,42,.35);border-radius:10px;pointer-events:none}
 .card a.card-link::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .7s;pointer-events:none}
-.card a.card-link:hover,.card a.card-link:focus-visible{transform:translateY(-12px) rotate(-.6deg);box-shadow:0 0 0 3px var(--crimson-dd),0 0 0 5px var(--gold-b),0 28px 50px rgba(0,0,0,.6),0 0 40px rgba(232,198,112,.45)}
+.card a.card-link:hover,.card a.card-link:focus-visible{box-shadow:0 0 0 3px var(--crimson-dd),0 0 0 5px var(--gold-b),0 28px 50px rgba(0,0,0,.6),0 0 40px rgba(232,198,112,.45)}
 .card a.card-link:hover::after,.card a.card-link:focus-visible::after{left:130%}
 .card-art{position:relative;aspect-ratio:16/11;border-radius:999px 999px 8px 8px/46% 46% 8px 8px;overflow:hidden;border:3px solid var(--crimson-dd);box-shadow:0 0 0 2px var(--gold-d),inset 0 0 18px rgba(0,0,0,.5);background:var(--purple-d)}
 .card-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
@@ -218,7 +219,7 @@ body.play{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow
   .eyebrow{justify-content:center}.eyebrow::before{display:none}
   .sub{margin-inline:auto}
   .cta,.plaques{justify-content:center}
-  .hero-art{width:min(86%,380px);order:-1;margin-top:.5rem}
+  .hero-fig{width:min(88%,380px);order:-1;margin-top:.5rem}
   .realm-grid{grid-template-columns:1fr}
   .gates{grid-template-columns:1fr;text-align:center}
   .gates svg{max-width:220px;margin:0 auto}
@@ -242,16 +243,78 @@ body.play{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow
   .ember{display:none}
 }
 
-/* ---------- lion emblem (hand-built SVG) ---------- */
-.ln-outline{fill:#2a0610;stroke:#2a0610;stroke-width:9;stroke-linejoin:round}
+/* ---------- the royal arms: lion rampant gules, armed and langued azure, crowned Or ---------- */
+.ln-outline{fill:#2a0610;stroke:#2a0610;stroke-width:10;stroke-linejoin:round}
 .ln-fill{fill:url(#lg)}.ln-fillm{fill:url(#lg2)}
-.ln-detail path{fill:none;stroke:#6b3d05;stroke-width:2.6;stroke-linecap:round}
-.ln-mdetail path{fill:none;stroke:#5a3204;stroke-width:2.4;stroke-linecap:round}
-.ln-claws{fill:#fff6cf;stroke:#2a0610;stroke-width:1.5;stroke-linejoin:round}
-.ln-eye,.ln-nose,.ln-mouth{fill:#2a0610}
-.ln-brow{fill:none;stroke:#6b3d05;stroke-width:3;stroke-linecap:round}
-.ln-tongue{fill:#b3122e;stroke:#2a0610;stroke-width:2}
+.ln-detail path{fill:none;stroke:#4a0510;stroke-width:2.8;stroke-linecap:round}
+.ln-mdetail path{fill:none;stroke:#3a030c;stroke-width:2.6;stroke-linecap:round}
+.ln-claws{fill:#3b6fe0;stroke:#150a28;stroke-width:1.8;stroke-linejoin:round}
+.ln-eye{fill:#fff0b0;stroke:#2a0610;stroke-width:2}.ln-nose,.ln-mouth{fill:#2a0610}
+.ln-brow{fill:none;stroke:#4a0510;stroke-width:3.4;stroke-linecap:round}
+.ln-tongue{fill:#3b6fe0;stroke:#150a28;stroke-width:2}
 .ln-fang{fill:#fffbe8}
-.ln-ear{fill:#e0a92a;stroke:#6b3d05;stroke-width:2}
-.ln-crown{fill:#f7d968;stroke:#2a0610;stroke-width:3;stroke-linejoin:round}
+.ln-ear{fill:#8f0f26;stroke:#4a0510;stroke-width:2}
+.ln-crown{fill:#f7d968;stroke:#2a0610;stroke-width:4;stroke-linejoin:round}
 .ln-gem{fill:#b3122e}.ln-gem2{fill:#3b2a7a}
+.hero-fig{margin:0;justify-self:center;width:min(100%,480px)}
+.arms-caption{margin:.9rem auto 0;max-width:30em;text-align:center;font-style:italic;font-size:1.08rem;line-height:1.4;color:var(--gold-b)}
+.hero-fig .hero-art{width:100%}
+.lang{display:flex;align-items:center;gap:.35rem;margin-left:.4rem;padding:.25rem .7rem;border:1px solid rgba(232,198,112,.5);border-radius:999px;background:rgba(21,10,40,.5);font-family:var(--display);font-size:.78rem;letter-spacing:.06em;white-space:nowrap}
+.lang a{text-decoration:none;color:var(--parch);padding:.3rem .25rem;border-radius:6px}
+.lang a:hover{color:var(--gold-b)}
+.lang a[aria-current]{color:var(--gold);font-weight:700;border-bottom:2px solid var(--gold)}
+.lang span{color:var(--gold-d)}
+
+/* ---------- Armenian (Western, classical orthography) pages ---------- */
+.lang a[lang="en"]{font-family:"Cinzel",Georgia,serif}
+.lang a[lang="hy"]{font-family:"Noto Serif Armenian",Georgia,serif;font-size:.95rem;letter-spacing:0}
+html:lang(hy){--serif:"Noto Serif Armenian","Cormorant Garamond",Georgia,serif;--display:"Noto Serif Armenian","Cormorant Garamond",Georgia,serif;--deco:"Noto Serif Armenian","Cormorant Garamond",Georgia,serif}
+html:lang(hy) [lang="en"]{--display:"Cinzel",Georgia,serif;--serif:"Cormorant Garamond",Georgia,serif}
+html:lang(hy) body{line-height:1.62}
+html:lang(hy) :is(.eyebrow,.sub,.btn,.plaques li,.chip,.nav a,.brand,.grade-seal,.play-tag,.fact h3,.cities b,.pb-btn,.pb-link,.f-title,.skip,.cl-label,.cl-sea-label,.cl-range-label,.sec-head h2,.card h3,.pb-title h1){text-transform:none;letter-spacing:.02em}
+html:lang(hy) .hero h1{font-size:clamp(2.2rem,4.9vw,4.4rem);line-height:1.14;letter-spacing:0}
+html:lang(hy) .sub{font-size:clamp(1.05rem,1.7vw,1.3rem);line-height:1.6}
+html:lang(hy) .eyebrow{letter-spacing:.14em}
+html:lang(hy) .btn{font-size:1rem}
+html:lang(hy) .chip{font-size:.95rem}
+html:lang(hy) .nav a{font-size:.95rem}
+html:lang(hy) .brand{font-size:1.02rem}
+html:lang(hy) .fact h3{font-size:1.12rem}
+html:lang(hy) .cities b{font-size:1.1rem}
+html:lang(hy) .cl-sea-label{letter-spacing:.2em}
+html:lang(hy) .cl-range-label{letter-spacing:.12em}
+html:lang(hy) .fact .yr{font-size:1.7rem}
+html:lang(hy) .sec-head h2{font-size:clamp(1.8rem,3.8vw,2.8rem)}
+.en-alt{font-family:"Cinzel",Georgia,serif;text-transform:uppercase;letter-spacing:.28em;color:var(--gold);font-size:clamp(.8rem,1.5vw,1.05rem);margin:.9rem 0 0}
+html:lang(hy) .en-alt{text-transform:uppercase;letter-spacing:.28em}
+html:lang(hy) :is(.arms-caption,.sec-head p,.by,.status,.noresults,.reading,.plate figcaption,.reading i){font-style:normal}
+html:lang(hy) .reading i{font-style:italic;font-family:"Cormorant Garamond",Georgia,serif}
+html:lang(hy){font-variant-numeric:lining-nums}
+html:lang(hy) .cl-label{font-size:25px}
+html:lang(hy) .cl-label-royal{font-size:31px}
+html:lang(hy) .cl-sea-label{font-size:24px}
+html:lang(hy) .cl-range-label{font-size:21px}
+html:lang(hy) .plaques li{font-size:.92rem}
+html:lang(hy) .grade-seal{font-size:.85rem}
+html:lang(hy) .play-tag{font-size:1rem}
+html:lang(hy) .pb-btn{font-size:.9rem}
+html:lang(hy) .pb-title h1{font-size:clamp(1rem,2.1vw,1.35rem)}
+@media (max-width:640px){
+  html{scroll-padding-top:112px}
+  .topbar .wrap{flex-wrap:wrap;row-gap:0;padding-block:.35rem}
+  .brand{order:1}.lang{order:2;margin-left:auto}
+  .nav{order:3;width:100%;margin-left:0;justify-content:space-around;border-top:1px solid rgba(232,198,112,.25);padding-top:.15rem}
+  .brand span{display:inline;font-size:.78rem;max-width:12em}
+}
+@media (max-width:400px){.brand span{display:none}}
+@media (max-width:640px){html:lang(hy) .nav a{font-size:.82rem;padding:.5rem .3rem;letter-spacing:0}}
+
+/* language badge on a card, and the filter-less toolbar */
+.card-lang{position:absolute;left:24px;top:calc(12px + 10px);z-index:3;display:inline-flex;gap:.4rem;align-items:center;font-family:var(--display);font-weight:700;font-size:.7rem;letter-spacing:.06em;color:var(--gold-b);background:rgba(21,10,40,.88);border:1.5px solid var(--gold);border-radius:999px;padding:.3rem .65rem;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.5);min-height:28px}
+a.card-lang:hover{background:var(--crimson-d);color:#fff}
+.card-lang b{font-family:"Noto Serif Armenian",Georgia,serif;font-weight:700;letter-spacing:0;font-size:.82rem;color:var(--gold)}
+.card-tag{font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.toolbar.no-filters{justify-content:center}.toolbar.no-filters .search{max-width:560px}
+.pb-lang{font-weight:700;border:1px solid var(--gold-d);border-radius:999px;padding:.35rem .7rem;text-decoration:none;color:var(--gold-b)}
+.pb-lang[lang="hy"]{font-family:"Noto Serif Armenian",Georgia,serif;text-transform:none;letter-spacing:0;font-size:.85rem}
+@media (max-width:600px){.pb-link.pb-lang{display:inline-block}}

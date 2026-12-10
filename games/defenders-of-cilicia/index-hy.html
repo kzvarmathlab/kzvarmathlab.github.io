@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Կիլիկիայի Պաշտպանները. 1337 — Քարավանների և Բերդերի Պաշտպանություն</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment-bg: #f4ebd9;
+      --parchment-card: #fbf5e8;
+      --ink-dark: #1f160e;
+      --crimson: #8b1e24;
+      --gold: #d4a634;
+      --sapphire: #1e466e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #0e0906;
+      background-image: radial-gradient(circle at 50% 20%, #2d1b14 0%, #140d08 60%, #090503 100%);
+      color: var(--ink-dark);
+      font-family: 'Noto Sans Armenian', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-armenian-serif { font-family: 'Noto Serif Armenian', serif; }
+    .font-armenian-sans { font-family: 'Noto Sans Armenian', sans-serif; }
+
+    .parchment-panel {
+      background-color: var(--parchment-bg);
+      background-image:
+        radial-gradient(rgba(139, 30, 36, 0.045) 1px, transparent 0),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(186, 150, 86, 0.18));
+      background-size: 18px 18px, 100% 100%;
+      border: 2px solid #9c7418;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), inset 0 0 36px rgba(139, 108, 66, 0.22);
+    }
+
+    .parchment-card {
+      background-color: var(--parchment-card);
+      border: 1px solid #bfa378;
+      box-shadow: 0 3px 10px rgba(31, 22, 14, 0.09);
+    }
+
+    @keyframes floatSeal {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .seal-float { animation: floatSeal 4.2s ease-in-out infinite; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-1 { animation: eqBar 0.7s ease-in-out infinite; }
+    .eq-2 { animation: eqBar 0.55s ease-in-out 0.15s infinite; }
+    .eq-3 { animation: eqBar 0.8s ease-in-out 0.3s infinite; }
+
+    canvas {
+      display: block;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 flex flex-col items-center justify-center">
+
+  <!-- =======================================================================
+       1. ԳԼԽԱՎՈՐ ԷԿՐԱՆ ԵՎ ԱՐՇԱՎԱՆՔԻ ՄԱԿԱՐԴԱԿՆԵՐԻ ԸՆՏՐՈՒԹՅՈՒՆ
+  ======================================================================== -->
+  <div id="title-screen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-[#0f0906]">
+    <canvas id="title-embers" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="relative z-10 w-full max-w-5xl parchment-panel rounded-2xl overflow-hidden my-auto border-2 border-[#d4a634]">
+      <!-- Վերին Ոսկեզօծ Գոտի -->
+      <div class="bg-[#1b120c] text-[#f4ebd9] px-4 sm:px-6 py-3 border-b-2 border-[#d4a634] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-armenian-serif text-xs sm:text-sm tracking-wide text-[#d4a634] font-bold">
+            Կիլիկիայի Հայկական Թագավորություն &bull; 1337 թ.
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Երաժշտության Ցուցիչ -->
+          <div id="title-music-badge" class="flex items-center gap-2 px-3 py-1 rounded-full bg-[#2a1c13] border border-[#9c7418] text-[11px] font-semibold text-[#f7dc81]">
+            <span class="flex items-end gap-[2px] h-3">
+              <span class="w-[2.5px] h-3 bg-[#d4a634] eq-1 origin-bottom"></span>
+              <span class="w-[2.5px] h-3 bg-[#d4a634] eq-2 origin-bottom"></span>
+              <span class="w-[2.5px] h-3 bg-[#d4a634] eq-3 origin-bottom"></span>
+            </span>
+            <span id="title-track-label">Սիսի Թագը (Արքունի Նախերգանք)</span>
+          </div>
+
+          <button onclick="toggleMute()" id="title-mute-btn" class="text-xs px-3 py-1 rounded-full bg-[#2a1c13] hover:bg-[#3b281c] text-[#f4ebd9] border border-[#d4a634]/70 transition cursor-pointer font-semibold">
+            Երաժշտություն. Միացված
+          </button>
+
+          <button onclick="toggleGuideModal(true)" class="text-xs px-3 py-1 rounded-full bg-[#8b1e24] hover:bg-[#a6262d] text-[#f4ebd9] border border-[#d4a634] transition cursor-pointer font-semibold">
+            Կանոններ և Պատմություն
+          </button>
+        </div>
+      </div>
+
+      <!-- Հիմնական Բովանդակություն -->
+      <div class="p-5 sm:p-7 text-center">
+        <!-- Կիլիկյան Արքունի Զինանշան -->
+        <div class="mx-auto w-20 h-20 sm:w-24 sm:h-24 mb-3 seal-float">
+          <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_6px_14px_rgba(139,30,36,0.45)]">
+            <circle cx="60" cy="60" r="54" fill="#8b1e24" stroke="#d4a634" stroke-width="4"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#f7dc81" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <!-- Թագ -->
+            <path d="M42 42 L45 29 L53 36 L60 26 L67 36 L75 29 L78 42 Z" fill="#f7dc81"/>
+            <!-- Խաչ և Թագավորական Խորհրդանիշ -->
+            <path d="M57 46 H63 V57 H74 V63 H63 V79 H57 V63 H46 V57 H57 Z" fill="#f7dc81"/>
+            <circle cx="60" cy="60" r="3.5" fill="#8b1e24"/>
+            <path d="M38 84 Q60 94 82 84" fill="none" stroke="#d4a634" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="inline-block px-3.5 py-1 rounded-full bg-[#8b1e24]/15 border border-[#8b1e24]/40 text-[#8b1e24] text-xs font-bold mb-1.5">
+          Լևոն Դ Թագավոր &bull; Այասի Անկումը
+        </div>
+
+        <h1 class="font-armenian-serif text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#1f160e]">
+          ԿԻԼԻԿԻԱՅԻ ՊԱՇՏՊԱՆՆԵՐԸ. 1337
+        </h1>
+        <p class="font-armenian-serif text-sm sm:text-base font-bold text-[#8b1e24] mt-1">
+          Լևոն Դ Թագավոր &bull; Քարավանների և Բերդերի Պաշտպանություն
+        </p>
+
+        <p class="max-w-3xl mx-auto mt-3 font-armenian-sans text-sm sm:text-base text-[#1f160e] leading-relaxed">
+          1337 թ. հարկադրված պայմանագրով Կիլիկիայի հայոց թագավոր <strong>Լևոն Դ-ն</strong> մամլուքներին զիջեց ծովային կարևորագույն նավահանգիստ <strong>Այասը</strong>։ Զրկվելով Այասի մաքսատներից՝ թագավորությունը պետք է պաշտպանի լեռնային ու ափամերձ ճանապարհները և հացահատիկի քարավանները հասցնի մայրաքաղաք <strong>Սիս</strong>։ Կառուցե՛ք դիտաշտարակներ, կիրառե՛ք բաբաններ և փրկե՛ք արքունի մատակարարումը։
+        </p>
+
+        <!-- 3 Մակարդակների Քարտեր -->
+        <div class="mt-6 text-left">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="font-armenian-serif text-xs sm:text-sm font-extrabold text-[#1f160e]">
+              Ընտրե՛ք Պատմական Ճակատը (3 Մակարդակ)
+            </span>
+            <span class="text-xs text-[#594636] font-medium">Յուրաքանչյուր մակարդակ ունի իր առանձին երաժշտական թեման</span>
+          </div>
+
+          <div id="level-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Լրացվում է JS-ով -->
+          </div>
+        </div>
+
+        <!-- Մեկնարկի Կոճակ -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="startCampaignLevel(selectedLevelIndex)" class="w-full sm:w-auto font-armenian-serif font-bold text-base sm:text-lg bg-gradient-to-b from-[#9e2229] to-[#73141a] hover:from-[#b52830] hover:to-[#8b1e24] text-[#f4ebd9] px-8 py-3.5 rounded-xl border-2 border-[#d4a634] shadow-[0_8px_24px_rgba(139,30,36,0.45)] transition transform hover:scale-[1.02] cursor-pointer">
+            Սկսել Արշավանքը &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       2. ՄԱՐՏԱԿԱՆ ԴԱՇՏ ԵՎ ՔԱՐԱՎԱՆՆԵՐԻ ՊԱՇՏՊԱՆՈՒԹՅԱՆ ԱՍՊԱՐԵԶ
+  ======================================================================== -->
+  <div id="game-arena" class="hidden w-full max-w-7xl parchment-panel rounded-xl overflow-hidden flex flex-col">
+
+    <!-- ՎԵՐԻՆ ՂԵԿԱՎԱՐՄԱՆ ՎԱՀԱՆԱԿ (HUD) -->
+    <header class="bg-[#1e140d] text-[#f4ebd9] px-3 py-2.5 sm:px-5 border-b-2 border-[#d4a634] flex flex-wrap items-center justify-between gap-2">
+      <!-- Ձախ՝ Մակարդակներ + Վերնագիր + Ալիք -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="returnToTitle()" class="text-xs bg-[#2f2117] hover:bg-[#422f21] text-[#f7dc81] px-2.5 py-1.5 rounded-lg border border-[#9c7418] cursor-pointer font-semibold">
+          &larr; Մակարդակներ
+        </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="hud-level-title" class="font-armenian-serif text-sm sm:text-base font-extrabold text-[#f4ebd9]">Մակարդակ Ա. Կիլիկյան Դռներ</h2>
+            <span id="hud-wave-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#8b1e24] text-[#f4ebd9] border border-[#d4a634]/60">
+              Ալիք 1 / 3
+            </span>
+          </div>
+          <p id="hud-level-subtitle" class="text-[11px] text-[#d6c5a7] hidden sm:block">
+            Պաշտպանե՛ք Լամբրոնից դեպի Սիս ընթացող հացահատիկի քարավանները։
+          </p>
+        </div>
+      </div>
+
+      <!-- Կենտրոն՝ Արծաթ, Հացահատիկ, Բարոյականություն, Ալիք/Քարավաններ -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Արծաթ -->
+        <div class="bg-[#120c08] border border-[#d4a634]/70 rounded-lg px-2.5 py-1 flex items-center gap-1.5" title="Արծաթ (Դահեկան). Ծախսվում է ամրություններ կառուցելու և արդիականացնելու համար։">
+          <span class="text-[#f7dc81] font-extrabold text-sm">&#9673;</span>
+          <div>
+            <div class="text-[9px] text-[#d6c5a7] font-bold">Արծաթ</div>
+            <div id="hud-silver" class="font-armenian-serif text-xs sm:text-sm font-extrabold text-[#f7dc81]">155</div>
+          </div>
+        </div>
+
+        <!-- Հացահատիկ (հասցված / նպատակ և պաշար) -->
+        <div class="bg-[#120c08] border border-[#b88928]/70 rounded-lg px-2.5 py-1 flex items-center gap-1.5" title="Հացահատիկ. Հասցված քարավանների նպատակը և արքունի պաշարը։">
+          <span class="text-[#e8c366] font-extrabold text-sm">&#10040;</span>
+          <div>
+            <div class="text-[9px] text-[#d6c5a7] font-bold">Հացահատիկ (Քարավան / Պաշար)</div>
+            <div class="font-armenian-serif text-xs sm:text-sm font-extrabold text-[#e8c366]">
+              <span id="hud-caravans">0 / 5</span> <span class="text-[#9c7418]">&bull;</span> <span id="hud-grain">90</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Բարոյականություն -->
+        <div class="bg-[#120c08] border border-[#8b1e24] rounded-lg px-2.5 py-1 flex items-center gap-1.5" title="Բարոյականություն. Նվազում է քարավանի կորստի կամ Սիսի դարպասների ճեղքման դեպքում։">
+          <span class="text-[#ff6b6b] font-extrabold text-sm">&#9829;</span>
+          <div>
+            <div class="text-[9px] text-[#d6c5a7] font-bold">Բարոյականություն</div>
+            <div id="hud-morale" class="font-armenian-serif text-xs sm:text-sm font-extrabold text-[#ff6b6b]">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Աջ՝ Երաժշտության Ցուցիչ + Արագություն + Դադար -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div id="hud-music-badge" title="Ակտիվ երաժշտական թեմա" class="hidden md:flex items-center gap-2 bg-[#120c08] border border-[#9c7418] rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#f7dc81] transition-all">
+          <span class="flex items-end gap-[2px] h-3">
+            <span class="w-[2.5px] h-3 bg-[#d4a634] eq-1 origin-bottom"></span>
+            <span class="w-[2.5px] h-3 bg-[#d4a634] eq-2 origin-bottom"></span>
+            <span class="w-[2.5px] h-3 bg-[#d4a634] eq-3 origin-bottom"></span>
+          </span>
+          <span id="hud-track-label" class="max-w-[180px] truncate">Տավրոսի Լեռնանցքի Արձագանքները</span>
+        </div>
+
+        <button onclick="toggleMute()" id="hud-mute-btn" class="text-xs font-bold bg-[#2f2117] hover:bg-[#3f2d20] text-[#f4ebd9] px-2.5 py-1.5 rounded-lg border border-[#9c7418] cursor-pointer">
+          Երաժշտ.՝ Այո
+        </button>
+        <button onclick="toggleSpeed()" id="btn-speed" class="text-xs font-bold bg-[#2f2117] hover:bg-[#3f2d20] text-[#f4ebd9] px-2.5 py-1.5 rounded-lg border border-[#9c7418] cursor-pointer">
+          1x
+        </button>
+        <button onclick="togglePause()" id="btn-pause" class="text-xs font-bold bg-[#2f2117] hover:bg-[#3f2d20] text-[#f4ebd9] px-2.5 py-1.5 rounded-lg border border-[#9c7418] cursor-pointer">
+          Դադար
+        </button>
+      </div>
+    </header>
+
+    <!-- ԻՆՏԵՐԱԿՏԻՎ ՔԱՐՏԵԶ ԵՎ ՄԱՐՏԱԴԱՇՏ (CANVAS) -->
+    <div class="relative w-full bg-[#d8c7a3] border-b-2 border-[#9c7418]">
+      <canvas id="battle-canvas" class="w-full h-[380px] sm:h-[450px] md:h-[495px] cursor-pointer"></canvas>
+
+      <!-- Տեղեկատվական Ժապավեն -->
+      <div id="map-banner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-[#1e140d]/92 text-[#f4ebd9] px-4 py-1.5 rounded-full border border-[#d4a634] text-xs sm:text-sm font-armenian-serif font-bold shadow-lg text-center max-w-[92%] truncate">
+        Սեղմե՛ք ոսկեգույն կետերին՝ պաշտպանական ամրություն կառուցելու համար։
+      </div>
+
+      <!-- Հաջորդ Ալիքը Վաղաժամ Կանչելու Կոճակ -->
+      <button id="btn-next-wave" onclick="triggerNextWaveEarly()" class="hidden absolute bottom-3 right-3 font-armenian-serif font-bold text-xs sm:text-sm bg-[#8b1e24] hover:bg-[#a8242b] text-[#f4ebd9] px-4 py-2 rounded-xl border-2 border-[#d4a634] shadow-xl cursor-pointer transition transform hover:scale-105">
+        Կանչել Հաջորդ Ալիքը (+15 Արծաթ) &rarr;
+      </button>
+
+      <!-- Աշտարակի Կառուցման և Արդիականացման Պատուհան -->
+      <div id="slot-popover" class="hidden absolute z-30 parchment-panel rounded-xl p-3 w-72 sm:w-80 shadow-2xl border-2 border-[#d4a634] animate-pop">
+        <div class="flex items-center justify-between border-b border-[#bfa378] pb-1.5 mb-2">
+          <span id="popover-title" class="font-armenian-serif text-xs sm:text-sm font-extrabold text-[#1f160e]">Ամրության Տեղամաս</span>
+          <button onclick="closeSlotPopover()" class="text-xs font-bold text-[#8b1e24] hover:underline cursor-pointer px-1">Փակել &times;</button>
+        </div>
+        <div id="popover-body" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- ՍՏՈՐԻՆ ՎԱՀԱՆԱԿ. ԹԱԳԱՎՈՐԱԿԱՆ ԶՈՐՈՒԹՅՈՒՆՆԵՐ ԵՎ ՔԱՐԱՎԱՆԻ ԱՌԱՔՈՒՄ -->
+    <footer class="bg-[#e6d7b9] px-3 py-3 sm:px-5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+      <!-- Թագավորական Զորություններ և Քարավան (7 սյունակ) -->
+      <div class="lg:col-span-8 flex flex-wrap items-center gap-2">
+        <!-- 1. Ուղարկել Քարավան -->
+        <button id="power-dispatch" onclick="manualDispatchCaravan()" class="flex-1 min-w-[175px] parchment-card hover:bg-[#f0e2c6] rounded-xl px-3 py-2 border-2 border-[#455719] text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-armenian-serif font-bold text-xs text-[#3b4d12]">Ուղարկել Քարավան</span>
+            <span id="dispatch-cd-text" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#455719] text-white">-15 ՊԱՇԱՐ</span>
+          </div>
+          <p class="text-[10px] text-[#594636] leading-tight mt-0.5">Առաքել լրացուցիչ շարասյուն (+35 արծաթ, +25 պաշար):</p>
+        </button>
+
+        <!-- 2. Նետերի Տեղատարափ -->
+        <button id="power-volley" onclick="activateVolleyTargeting()" class="flex-1 min-w-[175px] parchment-card hover:bg-[#f0e2c6] rounded-xl px-3 py-2 border-2 border-[#8b1e24] text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-armenian-serif font-bold text-xs text-[#8b1e24]">Նետերի Տեղատարափ</span>
+            <span id="volley-cd-text" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#8b1e24] text-white">ՊԱՏՐԱՍՏ</span>
+          </div>
+          <p class="text-[10px] text-[#594636] leading-tight mt-0.5">Ընտրե՛ք կետ քարտեզին՝ թշնամիներին հարվածելու համար։</p>
+        </button>
+
+        <!-- 3. Արքունի Շեփոր -->
+        <button id="power-horn" onclick="triggerRoyalHorn()" class="flex-1 min-w-[175px] parchment-card hover:bg-[#f0e2c6] rounded-xl px-3 py-2 border-2 border-[#1e466e] text-left transition cursor-pointer">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-armenian-serif font-bold text-xs text-[#1e466e]">Արքունի Շեփոր</span>
+            <span id="horn-cd-text" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#1e466e] text-white">ՊԱՏՐԱՍՏ</span>
+          </div>
+          <p class="text-[10px] text-[#594636] leading-tight mt-0.5">Արագացնում և պաշտպանում է քարավանները (+10% Բարոյ.):</p>
+        </button>
+      </div>
+
+      <!-- Ամրությունների Հուշում և Տարեգիր (4 սյունակ) -->
+      <div class="lg:col-span-4 flex flex-col justify-between gap-1.5 bg-[#fbf5e8] px-3 py-2 rounded-xl border border-[#bfa378]">
+        <div class="text-[10px] text-[#594636] leading-snug">
+          <strong class="text-[#1e466e]">Նետաձիգ (50)</strong> &bull;
+          <strong class="text-[#8b1e24]">Բաբան (80)</strong> &bull;
+          <strong class="text-[#455719]">Կայան (65)</strong>
+        </div>
+        <div id="live-ticker" class="text-[11px] font-semibold text-[#8b1e24] bg-[#8b1e24]/10 px-2.5 py-1 rounded-lg border border-[#8b1e24]/25 truncate">
+          Պաշտպանե՛ք դեպի Սիս տանող ճանապարհը։
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       3. ՊԱՏՄԱԿԱՆ ԴԵՊՔԵՐԻ ՔԱՐՏ (1337 Թ. ԱՐՔՈՒՆԻ ՀՐՈՎԱՐՏԱԿ)
+  ======================================================================== -->
+  <div id="event-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="parchment-panel max-w-lg w-full rounded-xl overflow-hidden animate-pop border-2 border-[#d4a634]">
+      <div class="bg-[#8b1e24] text-[#f4ebd9] px-5 py-3 border-b border-[#d4a634] flex items-center justify-between">
+        <span class="text-xs font-bold text-[#f7dc81]">Պատմական Դեպք &bull; Կիլիկիա 1337 թ.</span>
+        <span class="text-xs bg-black/30 px-2 py-0.5 rounded font-semibold">Մարտը Դադարեցված Է</span>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <h3 id="event-title" class="font-armenian-serif text-xl sm:text-2xl font-bold text-center text-[#1f160e]">
+          Պատմական Դեպք
+        </h3>
+        <p id="event-desc" class="font-armenian-sans text-sm sm:text-base text-[#1f160e] leading-relaxed bg-[#fbf5e8] p-4 rounded-lg border border-[#bfa378]">
+          Նկարագրություն։
+        </p>
+        <div id="event-choices" class="flex flex-col gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       4. ՀԱՂԹԱՆԱԿԻ ԿԱՄ ՊԱՐՏՈՒԹՅԱՆ ՏԱՐԵԳՐՈՒԹՅՈՒՆ
+  ======================================================================== -->
+  <div id="end-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="parchment-panel max-w-md w-full rounded-xl overflow-hidden animate-pop border-2 border-[#d4a634] text-center">
+      <div id="end-banner" class="bg-[#1f4734] text-[#f4ebd9] px-5 py-4 border-b-2 border-[#d4a634]">
+        <div class="text-xs text-[#f7dc81] font-bold">Արքունի Տարեգրություն &bull; 1337 թ.</div>
+        <h2 id="end-title" class="font-armenian-serif text-2xl sm:text-3xl font-extrabold mt-0.5">Հաղթանակ</h2>
+      </div>
+      <div class="p-6 space-y-4">
+        <div id="end-stars" class="text-3xl tracking-widest text-[#d4a634] drop-shadow">&#9733;&#9733;&#9733;</div>
+        <p id="end-summary" class="font-armenian-sans text-sm sm:text-base text-[#1f160e] leading-relaxed">Ամփոփում։</p>
+        <div class="grid grid-cols-3 gap-2 bg-[#e6d7b9] p-3 rounded-lg border border-[#bfa378] text-xs font-bold">
+          <div>Քարավաններ. <span id="end-caravans" class="text-[#235937] text-sm block font-armenian-serif">5/5</span></div>
+          <div>Հացահատիկ. <span id="end-grain" class="text-[#8a6314] text-sm block font-armenian-serif">90</span></div>
+          <div>Բարոյակ.. <span id="end-morale" class="text-[#8b1e24] text-sm block font-armenian-serif">100%</span></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-next-level" onclick="launchNextLevel()" class="font-armenian-serif font-bold bg-[#8b1e24] hover:bg-[#a6262d] text-[#f4ebd9] px-6 py-3 rounded-xl border border-[#d4a634] shadow-lg cursor-pointer">
+            Հաջորդ Մակարդակը &rarr;
+          </button>
+          <button onclick="startCampaignLevel(currentLevelIdx)" class="font-armenian-serif font-bold bg-[#1f160e] hover:bg-[#362618] text-[#f4ebd9] px-5 py-3 rounded-xl border border-[#9c7418] cursor-pointer">
+            Կրկնել Մակարդակը
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       5. ՊԱՏՄԱԿԱՆ ԵՎ ՄԱՐՏԱՎԱՐԱԿԱՆ ՈՒՂԵՑՈՒՅՑ
+  ======================================================================== -->
+  <div id="howto-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="parchment-panel max-w-xl w-full rounded-xl overflow-hidden animate-pop border-2 border-[#d4a634]">
+      <div class="bg-[#1e140d] text-[#f4ebd9] px-5 py-3.5 border-b-2 border-[#d4a634] flex items-center justify-between">
+        <h3 class="font-armenian-serif text-base sm:text-lg font-bold text-[#f7dc81]">Կիլիկիա 1337 թ. &mdash; Ռազմական Խորհրդի Ուղեցույց</h3>
+        <button onclick="toggleGuideModal(false)" class="text-xs px-2.5 py-1 rounded border border-[#9c7418] text-[#f4ebd9] cursor-pointer">Փակել &times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm text-[#1f160e] leading-relaxed max-h-[75vh] overflow-y-auto">
+        <p>
+          <strong>Պատմական Ակնարկ (Լևոն Դ Թագավոր, 1337 թ.).</strong> Եգիպտոսի մամլուքյան սուլթան Ալ-Նասիր Մուհամմադի արշավանքից հետո 1337 թ. կնքված ծանր պայմանագրով Լևոն Դ թագավորը ստիպված էր զիջել <strong>Այաս (Լայացցո)</strong> նավահանգիստը և Ջահան գետից արևելք ընկած հողերը։ Կտրված լինելով Այասի ծովային առևտրից՝ թագավորությունը պետք է <strong>Լամբրոնի</strong> լեռնանցքներով և <strong>Կոռիկոսի</strong> ու <strong>Տարսոնի</strong> ճանապարհներով հացահատիկ հասցնի մայրաքաղաք <strong>Սիս</strong>։
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Հաղթանակի և Պարտության Պայմաններ.</strong> Ետ մղե՛ք բոլոր ալիքները և հասցրե՛ք անհրաժեշտ թվով հացահատիկի քարավաններ մայրաքաղաք <strong>Սիս</strong>։ Դուք պարտվում եք, եթե <strong>Բարոյականությունը</strong> հասնի 0%-ի կամ <strong>Հացահատիկի պաշարը</strong> սպառվի։</li>
+          <li><strong>Ամրությունների Կառուցում և Արդիականացում (մինչև III մակարդակ).</strong> Սեղմե՛ք ճանապարհների եզրին գտնվող ոսկեգույն շրջանակներին.
+            <br>&bull; <em>Նետաձիգների Աշտարակ (50 Արծաթ).</em> Արագ նետահարում՝ թշնամու հետախույզների դեմ։
+            <br>&bull; <em>Տավրոսյան Բաբան (80 Արծաթ).</em> Հզոր քարանետ հարվածներ մեծ շառավղով՝ զրահավոր ջոկատների դեմ։
+            <br>&bull; <em>Արքունի Մատակարարման Կայան (65 Արծաթ).</em> Վերականգնում է անցնող քարավանների ամրությունը և յուրաքանչյուր ալիքից հետո բերում արծաթ։
+          </li>
+          <li><strong>Թագավորական Զորություններ.</strong> Կիրառե՛ք <em>Նետերի Տեղատարափը</em>՝ քարտեզի ցանկացած կետին հարվածելու համար, <em>Արքունի Շեփորը</em>՝ քարավաններն արագացնելու համար, կամ <em>Ուղարկել Քարավան</em> կոճակը՝ լրացուցիչ շարասյուն ուղարկելու համար։</li>
+        </ul>
+        <div class="pt-2 text-right">
+          <button onclick="toggleGuideModal(false)" class="font-armenian-serif font-bold bg-[#8b1e24] text-[#f4ebd9] px-5 py-2 rounded-lg border border-[#d4a634] cursor-pointer">
+            Վերադառնալ Խաղին
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       6. ԽԱՂԱՅԻՆ ՇԱՐԺԻՉ. ՄԻՋՆԱԴԱՐՅԱՆ ԵՐԱԺՇՏՈՒԹՅՈՒՆ ԵՎ ՔԱՐԱՎԱՆՆԵՐԻ ՊԱՇՏՊԱՆՈՒԹՅՈՒՆ
+  ======================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // Ա. WEB AUDIO API ՄԻՋՆԱԴԱՐՅԱՆ ԵՐԱԺՇՏԱԿԱՆ ՇԱՐԺԻՉ (ՈՒԴ, ԴՈՒԴՈՒԿ, ՔՆԱՐ, ԴՀՈԼ)
+    // -----------------------------------------------------------------------
+    let audioCtx = null;
+    let masterGain = null;
+    let isMuted = false;
+    let audioUnlocked = false;
+    let activeTrackKey = "menu";
+    let stepIndex = 0;
+    let schedulerTimer = null;
+
+    const NOTE_FREQS = {
+      D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54,
+      C3: 130.81, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.00,
+      G3: 196.00, Gs3: 207.65, A3: 220.00, Bb3: 233.08, B3: 246.94,
+      C4: 261.63, Cs4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23,
+      Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+      C5: 523.25, Cs5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46,
+      Fs5: 739.99, G5: 783.99, A5: 880.00
+    };
+
+    const SOUNDTRACK_THEMES = {
+      // Գլխավոր Էկրան. Սիսի Թագը (D Dorian, 92 BPM)
+      menu: {
+        name: "Սիսի Թագը (Արքունի Նախերգանք)",
+        bpm: 92,
+        oud:   ["D4", null, "A4", "G4", "F4", "E4", "D4", null, "C4", "D4", "F4", "E4", "D4", null, "A3", null],
+        harp:  ["D3", "A3", "D4", "A3", "C3", "G3", "C4", "G3", "Bb2", "F3", "Bb3", "F3", "A2", "E3", "A3", "E3"],
+        duduk: ["D4", null, null, null, null, null, null, null, "A4", null, null, null, "G4", null, "F4", null],
+        drum:  ["boom", null, null, null, "tak", null, null, null, "boom", null, null, null, "tak", null, "tak", null]
+      },
+      // Մակարդակ Ա. Տավրոսի Լեռնանցքի Արձագանքները (A Dorian, 112 BPM)
+      level0: {
+        name: "Տավրոսի Լեռնանցքի Արձագանքները",
+        bpm: 112,
+        oud:   ["A4", "E4", "A4", "B4", "C5", "B4", "A4", "G4", "Fs4", "G4", "A4", "E4", "Fs4", "D4", "E4", null],
+        harp:  ["A2", "E3", "A3", "E3", "G2", "D3", "G3", "D3", "D3", "A3", "D4", "A3", "E3", "B3", "E4", "B3"],
+        duduk: ["A4", null, null, null, "C5", null, "B4", null, "A4", null, null, null, "E4", null, null, null],
+        drum:  ["boom", null, "tak", null, "boom", null, "tak", "tak", "boom", null, "tak", null, "boom", "boom", "tak", null]
+      },
+      // Մակարդակ Բ. Կիդնոսի Ալիքները (E Hijaz, 124 BPM)
+      level1: {
+        name: "Կիդնոսի Ալիքները",
+        bpm: 124,
+        oud:   ["E4", "F4", "Gs4", "A4", "B4", "C5", "B4", "Gs4", "A4", "Gs4", "F4", "E4", "F4", "Gs4", "E4", null],
+        harp:  ["E2", "B2", "E3", "Gs3", "F2", "C3", "F3", "A3", "E2", "B2", "E3", "Gs3", "D3", "A3", "E3", "B3"],
+        duduk: ["B4", null, null, "C5", "B4", null, "Gs4", null, "A4", null, "F4", null, "E4", null, null, null],
+        drum:  ["boom", null, "tak", "boom", "tak", null, "boom", "tak", "boom", null, "tak", "boom", "tak", "tak", "boom", "tak"]
+      },
+      // Մակարդակ Գ. Պաշարում Ձյան Տակ (D Harmonic Minor, 138 BPM)
+      level2: {
+        name: "Պաշարում Ձյան Տակ",
+        bpm: 138,
+        oud:   ["D4", "D4", "A4", "Bb4", "A4", "G4", "F4", "E4", "D4", "F4", "A4", "Cs5", "D5", "Bb4", "A4", "G4"],
+        harp:  ["D2", "A2", "D3", "F3", "Bb2", "F3", "Bb3", "D4", "G2", "D3", "G3", "Bb3", "A2", "E3", "A3", "Cs4"],
+        duduk: ["D5", null, null, null, "A4", null, "Bb4", null, "G4", null, "F4", null, "E4", null, "Cs4", null],
+        drum:  ["boom", "tak", "boom", "tak", "boom", "boom", "tak", "tak", "boom", "tak", "boom", "tak", "boom", "boom", "tak", "boom"]
+      }
+    };
+
+    function initAndUnlockAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(isMuted ? 0 : 0.44, audioCtx.currentTime);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        if (!audioUnlocked) {
+          audioUnlocked = true;
+          startMusicSequencer();
+        }
+      } catch (err) {
+        // Սպասել օգտատիրոջ առաջին հպմանը
+      }
+    }
+
+    document.addEventListener("pointerdown", initAndUnlockAudio, { once: false });
+    document.addEventListener("keydown", initAndUnlockAudio, { once: false });
+
+    function toggleMute() {
+      initAndUnlockAudio();
+      isMuted = !isMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.44, audioCtx.currentTime, 0.04);
+      }
+      const tBtn = document.getElementById("title-mute-btn");
+      const hBtn = document.getElementById("hud-mute-btn");
+      if (tBtn) tBtn.textContent = isMuted ? "Երաժշտություն. Անջատված" : "Երաժշտություն. Միացված";
+      if (hBtn) hBtn.textContent = isMuted ? "Երաժշտ.՝ Ոչ" : "Երաժշտ.՝ Այո";
+    }
+
+    function switchSoundtrack(trackKey) {
+      if (!SOUNDTRACK_THEMES[trackKey]) return;
+      const changed = activeTrackKey !== trackKey;
+      activeTrackKey = trackKey;
+      if (changed) stepIndex = 0;
+
+      const label = SOUNDTRACK_THEMES[trackKey].name;
+      const tLabel = document.getElementById("title-track-label");
+      const hLabel = document.getElementById("hud-track-label");
+      const hBadge = document.getElementById("hud-music-badge");
+
+      if (tLabel) tLabel.textContent = label;
+      if (hLabel) hLabel.textContent = label;
+
+      if (hBadge && changed) {
+        hBadge.classList.add("ring-2", "ring-[#d4a634]");
+        setTimeout(() => hBadge.classList.remove("ring-2", "ring-[#d4a634]"), 1200);
+      }
+    }
+
+    function startMusicSequencer() {
+      if (schedulerTimer) clearTimeout(schedulerTimer);
+
+      const loop = () => {
+        const theme = SOUNDTRACK_THEMES[activeTrackKey] || SOUNDTRACK_THEMES.menu;
+        const sixteenthSec = (60 / theme.bpm) / 2;
+
+        const isBattlePaused = game && !game.over && game.paused;
+        if (audioCtx && audioCtx.state === "running" && !isMuted && !isBattlePaused) {
+          playSequencerStep(theme, stepIndex, sixteenthSec);
+          stepIndex = (stepIndex + 1) % 16;
+        }
+
+        schedulerTimer = setTimeout(loop, sixteenthSec * 1000);
+      };
+
+      loop();
+    }
+
+    function playSequencerStep(theme, step, stepDur) {
+      const now = audioCtx.currentTime;
+
+      const oudNote = theme.oud[step];
+      if (oudNote && NOTE_FREQS[oudNote]) {
+        synthOud(NOTE_FREQS[oudNote], now, stepDur * 1.5, 0.14);
+      }
+
+      const harpNote = theme.harp[step];
+      if (harpNote && NOTE_FREQS[harpNote]) {
+        synthHarp(NOTE_FREQS[harpNote], now, stepDur * 1.65, 0.095);
+      }
+
+      const dudukNote = theme.duduk[step];
+      if (dudukNote && NOTE_FREQS[dudukNote]) {
+        synthDuduk(NOTE_FREQS[dudukNote], now, stepDur * 3.5, 0.085);
+      }
+
+      const drumHit = theme.drum[step];
+      if (drumHit) {
+        synthDrum(drumHit, now);
+      }
+    }
+
+    function synthOud(freq, t, dur, vol) {
+      const osc = audioCtx.createOscillator();
+      const harmonic = audioCtx.createOscillator();
+      const harmGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      const env = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+
+      harmonic.type = "sine";
+      harmonic.frequency.setValueAtTime(freq * 2, t);
+      harmGain.gain.setValueAtTime(0.24, t);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(freq * 4.5, t);
+      filter.frequency.exponentialRampToValueAtTime(freq * 1.25, t + dur);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc.connect(filter);
+      harmonic.connect(harmGain);
+      harmGain.connect(filter);
+      filter.connect(env);
+      env.connect(masterGain);
+
+      osc.start(t);
+      harmonic.start(t);
+      osc.stop(t + dur + 0.03);
+      harmonic.stop(t + dur + 0.03);
+    }
+
+    function synthHarp(freq, t, dur, vol) {
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(t);
+      osc.stop(t + dur + 0.03);
+    }
+
+    function synthDuduk(freq, t, dur, vol) {
+      const osc = audioCtx.createOscillator();
+      const vibrato = audioCtx.createOscillator();
+      const vibDepth = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      const env = audioCtx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, t);
+
+      vibrato.type = "sine";
+      vibrato.frequency.setValueAtTime(5.2, t);
+      vibDepth.gain.setValueAtTime(3.2, t);
+      vibrato.connect(vibDepth);
+      vibDepth.connect(osc.frequency);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(900, t);
+      filter.Q.setValueAtTime(1.8, t);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(vol, t + 0.14);
+      env.gain.setValueAtTime(vol * 0.9, t + dur * 0.7);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc.connect(filter);
+      filter.connect(env);
+      env.connect(masterGain);
+
+      osc.start(t);
+      vibrato.start(t);
+      osc.stop(t + dur + 0.04);
+      vibrato.stop(t + dur + 0.04);
+    }
+
+    function synthDrum(kind, t) {
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = "sine";
+
+      if (kind === "boom") {
+        osc.frequency.setValueAtTime(126, t);
+        osc.frequency.exponentialRampToValueAtTime(45, t + 0.16);
+        env.gain.setValueAtTime(0.18, t);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      } else {
+        osc.frequency.setValueAtTime(245, t);
+        osc.frequency.exponentialRampToValueAtTime(112, t + 0.08);
+        env.gain.setValueAtTime(0.09, t);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      }
+
+      osc.connect(env);
+      env.connect(masterGain);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    }
+
+    function playStinger(freqs, stepDur = 0.22) {
+      initAndUnlockAudio();
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + idx * 0.065);
+        env.gain.setValueAtTime(0.0001, now + idx * 0.065);
+        env.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.065 + 0.02);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + stepDur);
+        osc.connect(env);
+        env.connect(masterGain);
+        osc.start(now + idx * 0.065);
+        osc.stop(now + idx * 0.065 + stepDur + 0.03);
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // Բ. ԿԻԼԻԿԻԱՅԻ ԱՐՇԱՎԱՆՔԻ 3 ՄԱԿԱՐԴԱԿՆԵՐԸ (1337 Թ.)
+    // -----------------------------------------------------------------------
+    const LEVELS = [
+      {
+        id: 0,
+        title: "Մակարդակ Ա. Կիլիկյան Դռներ",
+        subtitle: "Պաշտպանե՛ք Լամբրոնի բերդից դեպի Սիս ընթացող լեռնային քարավանները։",
+        badge: "Աշուն 1337 թ.",
+        difficulty: "3 Ալիք &bull; Նպատակը՝ 5 քարավան",
+        desc: "Այասի անկումից հետո լեռնային քարավանները հացահատիկ են տեղափոխում Լամբրոնի ամրոցից Տավրոսի լեռներով դեպի մայրաքաղաք Սիս։",
+        startSilver: 155,
+        startGrain: 90,
+        startMorale: 100,
+        caravanGoal: 5,
+        weather: "autumn",
+        theme: { ground: "#e5d3ad", road: "#b59463", border: "#7a5c32", riverX: null },
+        landmarks: [
+          { x: 105, y: 120, label: "ԼԱՄԲՐՈՆԻ ԲԵՐԴ", type: "fort" },
+          { x: 515, y: 78,  label: "ԿԻԼԻԿՅԱՆ ԴՌՆԵՐ (ՏԱՎՐՈՍԻ ԼԵՌՆԵՐ)", type: "mountain" },
+          { x: 880, y: 110, label: "ԱՅԱՍ (ԳՐԱՎՎԱԾ)", type: "blockaded" },
+          { x: 895, y: 435, label: "ՍԻՍ (ՄԱՅՐԱՔԱՂԱՔ)", type: "capital" }
+        ],
+        paths: [
+          [
+            { x: 75, y: 130 },
+            { x: 270, y: 130 },
+            { x: 270, y: 345 },
+            { x: 535, y: 345 },
+            { x: 535, y: 195 },
+            { x: 765, y: 195 },
+            { x: 765, y: 435 },
+            { x: 905, y: 435 }
+          ]
+        ],
+        slots: [
+          { id: 0, x: 190, y: 215 },
+          { id: 1, x: 355, y: 255 },
+          { id: 2, x: 455, y: 425 },
+          { id: 3, x: 625, y: 270 },
+          { id: 4, x: 685, y: 120 },
+          { id: 5, x: 845, y: 315 }
+        ],
+        waves: [
+          { count: 6, interval: 2.1, types: ["scout"], event: null },
+          {
+            count: 9, interval: 1.8, types: ["scout", "raider"],
+            event: {
+              title: "1337 թ. Այասի Պայմանագիրը",
+              desc: "Մամլուքյան կայազորը գրավել է Այասի նավահանգիստը՝ զրկելով արքունի գանձարանը ծովային մաքսատուրքերից։ Տարսոնում հանգրվանած վենետիկցի վաճառականները արծաթ են առաջարկում՝ լեռնանցքները բաց պահելու դիմաց։",
+              choices: [
+                {
+                  text: "Ընդունել վենետիկյան փոխառությունը (+50 Արծաթ, -5% Բարոյականություն)",
+                  apply: (g) => { g.silver += 50; g.morale = Math.max(10, g.morale - 5); showBanner("Վենետիկյան արծաթը ստացվեց (+50 Արծաթ):"); }
+                },
+                {
+                  text: "Բաշխել արքունի հացահատիկը (+30 Հացահատիկի պաշար, +10% Բարոյականություն)",
+                  apply: (g) => { g.grain += 30; g.morale = Math.min(100, g.morale + 10); showBanner("Ամբարները համալրվեցին (+30 պաշար, +10% Բարոյականություն):"); }
+                }
+              ]
+            }
+          },
+          { count: 12, interval: 1.5, types: ["scout", "raider", "armored"], event: null }
+        ]
+      },
+      {
+        id: 1,
+        title: "Մակարդակ Բ. Քարավան Կոռիկոսից",
+        subtitle: "Պաշտպանե՛ք Կոռիկոսի և Տարսոնի ափամերձ ու Կիդնոս գետի ճանապարհները դեպի Սիս։",
+        badge: "Ձմեռ 1337 թ.",
+        difficulty: "4 Ալիք &bull; Նպատակը՝ 7 քարավան",
+        desc: "Այասի շրջափակումը շրջանցելու համար վենետիկյան նավերը հացահատիկ են բեռնաթափում Կոռիկոսի ծովային ամրոցում։ Պաշտպանե՛ք Կիդնոս գետի անցումը։",
+        startSilver: 180,
+        startGrain: 100,
+        startMorale: 100,
+        caravanGoal: 7,
+        weather: "spring",
+        theme: { ground: "#dfd4b2", road: "#b08e5c", border: "#6e5028", riverX: 500 },
+        landmarks: [
+          { x: 105, y: 115, label: "ՏԱՐՍՈՆ", type: "fort" },
+          { x: 105, y: 445, label: "ԿՈՌԻԿՈՍԻ ՆԱՎԱՀԱՆԳԻՍՏ", type: "port" },
+          { x: 500, y: 58,  label: "ԿԻԴՆՈՍ ԵՎ ՋԱՀԱՆ ԳԵՏԵՐ", type: "river" },
+          { x: 895, y: 455, label: "ԱՅԱՍ (ԳՐԱՎՎԱԾ)", type: "blockaded" },
+          { x: 895, y: 275, label: "ՍԻՍ (ՄԱՅՐԱՔԱՂԱՔ)", type: "capital" }
+        ],
+        paths: [
+          [
+            { x: 70, y: 125 },
+            { x: 310, y: 125 },
+            { x: 380, y: 275 },
+            { x: 635, y: 275 },
+            { x: 900, y: 275 }
+          ],
+          [
+            { x: 70, y: 440 },
+            { x: 310, y: 440 },
+            { x: 380, y: 275 },
+            { x: 635, y: 275 },
+            { x: 900, y: 275 }
+          ]
+        ],
+        slots: [
+          { id: 0, x: 215, y: 205 },
+          { id: 1, x: 215, y: 365 },
+          { id: 2, x: 425, y: 185 },
+          { id: 3, x: 425, y: 370 },
+          { id: 4, x: 575, y: 195 },
+          { id: 5, x: 720, y: 360 },
+          { id: 6, x: 790, y: 195 }
+        ],
+        waves: [
+          { count: 8,  interval: 1.9, types: ["scout", "raider"], event: null },
+          {
+            count: 10, interval: 1.7, types: ["scout", "raider"],
+            event: {
+              title: "Վենետիկյան Նավեր Կոռիկոսում",
+              desc: "Վենետիկյան առագաստանավերը խարիսխ են գցել Կոռիկոսի կղզի-ամրոցի մոտ՝ Կիպրոսից բերելով ցորեն և վարձկան նետաձիգներ՝ շրջանցելով Այասի շրջափակումը։",
+              choices: [
+                {
+                  text: "Տեղակայել նետաձիգներ (Անվճար Աշտարակ կամ +55 Արծաթ)",
+                  apply: (g) => {
+                    const empty = g.slots.find(s => !s.tower);
+                    if (empty) { empty.tower = createTower("archer"); showBanner("Նետաձիգների նոր աշտարակ կառուցվեց:"); }
+                    else { g.silver += 55; showBanner("Ստացվեց +55 Արծաթ:"); }
+                  }
+                },
+                {
+                  text: "Գնել Կիպրոսի ցորենի քարավանը (+40 Պաշար և +1 Հասցված Քարավան)",
+                  apply: (g) => {
+                    g.grain += 40;
+                    g.caravansEscorted = Math.min(g.caravanGoal, g.caravansEscorted + 1);
+                    showBanner("Կիպրոսի քարավանը հասավ Սիս (+1 Քարավան, +40 Պաշար):");
+                  }
+                }
+              ]
+            }
+          },
+          { count: 13, interval: 1.5, types: ["raider", "armored"], event: null },
+          { count: 15, interval: 1.35, types: ["scout", "raider", "armored"], event: null }
+        ]
+      },
+      {
+        id: 2,
+        title: "Մակարդակ Գ. Սիսի Ձմեռային Փրկությունը",
+        subtitle: "Դիմակայե՛ք ձմեռային պաշարմանը երկու ճակատով՝ Տավրոսի լեռներում և Ջահան գետի մոտ։",
+        badge: "Ձմեռ 1338 թ.",
+        difficulty: "5 Ալիք &bull; Նպատակը՝ 9 քարավան",
+        desc: "Սաստիկ ձնաբուքը պատել է Տավրոսի լեռները, իսկ հակառակորդի ջոկատները գրոհում են միաժամանակ երկու ճանապարհներով։ Պահե՛ք Սիսի դարպասները մինչև վերջին քարավանի ժամանումը։",
+        startSilver: 215,
+        startGrain: 115,
+        startMorale: 100,
+        caravanGoal: 9,
+        weather: "winter",
+        theme: { ground: "#e7ecef", road: "#9e8b70", border: "#5c4d3c", riverX: 640 },
+        landmarks: [
+          { x: 105, y: 110, label: "ԼԱՄԲՐՈՆԻ ՀՅՈՒՍԻՍԱՅԻՆ ԱՆՑՈՒՄ", type: "fort" },
+          { x: 105, y: 445, label: "ՏԱՐՍՈՆ ԵՎ ՋԱՀԱՆ ԳԵՏ", type: "port" },
+          { x: 895, y: 455, label: "ԱՅԱՍ (ԳՐԱՎՎԱԾ)", type: "blockaded" },
+          { x: 895, y: 275, label: "ՍԻՍԻ ՄԻՋՆԱԲԵՐԴ", type: "capital" }
+        ],
+        paths: [
+          [
+            { x: 70, y: 120 },
+            { x: 350, y: 120 },
+            { x: 350, y: 215 },
+            { x: 710, y: 215 },
+            { x: 790, y: 275 },
+            { x: 900, y: 275 }
+          ],
+          [
+            { x: 70, y: 440 },
+            { x: 430, y: 440 },
+            { x: 430, y: 340 },
+            { x: 710, y: 340 },
+            { x: 790, y: 275 },
+            { x: 900, y: 275 }
+          ]
+        ],
+        slots: [
+          { id: 0, x: 220, y: 195 },
+          { id: 1, x: 250, y: 360 },
+          { id: 2, x: 465, y: 140 },
+          { id: 3, x: 540, y: 278 },
+          { id: 4, x: 565, y: 418 },
+          { id: 5, x: 715, y: 138 },
+          { id: 6, x: 715, y: 418 },
+          { id: 7, x: 835, y: 195 }
+        ],
+        waves: [
+          { count: 9, interval: 1.8, types: ["scout", "raider"], event: null },
+          {
+            count: 12, interval: 1.6, types: ["raider", "armored"],
+            event: {
+              title: "Ձնաբուք Կիլիկյան Դռներում",
+              desc: "Խորը ձյունը դժվարացնում է լեռնային երթևեկությունը, սակայն ջենովացի նավաստիները ձմեռային ցորեն են հասցրել ափ։ Սիսի իշխանների ժողովը պահանջում է վճռական քայլ։",
+              choices: [
+                {
+                  text: "Վառել ազդանշանային խարույկները (+65 Արծաթ և Զորությունների Վերականգնում)",
+                  apply: (g) => { g.silver += 65; g.volleyCd = 0; g.hornCd = 0; showBanner("Ազդանշանային խարույկները վառվեցին (+65 Արծաթ):"); }
+                },
+                {
+                  text: "Ընդունել ջենովական ցորենի շարասյունը (+45 Պաշար և +20% Բարոյականություն)",
+                  apply: (g) => { g.grain += 45; g.morale = Math.min(100, g.morale + 20); showBanner("Ջենովական ցորենը հասավ (+45 Պաշար, +20% Բարոյականություն):"); }
+                }
+              ]
+            }
+          },
+          {
+            count: 14, interval: 1.45, types: ["scout", "raider", "armored"],
+            event: {
+              title: "Սիսի Իշխանների Ժողովը",
+              desc: "Երկարատև պաշարման պայմաններում Կիլիկիայի բերդատեր իշխանները հավաքվել են Սիսի արքունի դահլիճում՝ քննարկելու պաշտպանության շարունակությունը։",
+              choices: [
+                {
+                  text: "Հավաքագրել իշխանական նվիրատվություններ (+75 Արծաթ)",
+                  apply: (g) => { g.silver += 75; showBanner("Իշխանական գանձարանը համալրվեց (+75 Արծաթ):"); }
+                },
+                {
+                  text: "Բարձրացնել զորքի ոգին արքունի խոսքով (+25% Բարոյականություն)",
+                  apply: (g) => { g.morale = Math.min(100, g.morale + 25); showBanner("Զորքի բարոյականությունը բարձրացավ (+25%):"); }
+                }
+              ]
+            }
+          },
+          { count: 16, interval: 1.3,  types: ["raider", "armored"], event: null },
+          { count: 18, interval: 1.15, types: ["scout", "raider", "armored"], event: null }
+        ]
+      }
+    ];
+
+    let selectedLevelIndex = 0;
+    let currentLevelIdx = 0;
+
+    // -----------------------------------------------------------------------
+    // Գ. ԱՄՐՈՒԹՅՈՒՆՆԵՐԻ ԵՎ ՀԱԿԱՌԱԿՈՐԴԻ ՋՈԿԱՏՆԵՐԻ ԲՆՈՒԹԱԳՐԵՐ
+    // -----------------------------------------------------------------------
+    const TOWER_TYPES = {
+      archer: {
+        name: "Նետաձիգների Աշտարակ",
+        cost: 50,
+        upgradeCost: 65,
+        range: 158,
+        fireRate: 0.72,
+        damage: 23,
+        splash: 0,
+        color: "#1e466e",
+        desc: "Արագ նետահարում՝ արագաշարժ հետախույզների դեմ։"
+      },
+      trebuchet: {
+        name: "Տավրոսյան Բաբան",
+        cost: 80,
+        upgradeCost: 95,
+        range: 198,
+        fireRate: 1.85,
+        damage: 58,
+        splash: 60,
+        color: "#8b1e24",
+        desc: "Ծանր քարանետ հարվածներ մեծ շառավղով՝ զրահավոր ջոկատների դեմ։"
+      },
+      depot: {
+        name: "Արքունի Մատակարարման Կայան",
+        cost: 65,
+        upgradeCost: 80,
+        range: 145,
+        fireRate: 1.2,
+        damage: 0,
+        splash: 0,
+        color: "#455719",
+        desc: "Վերականգնում է քարավանները և բերում +20 Արծաթ յուրաքանչյուր ալիքից հետո։"
+      }
+    };
+
+    const ENEMY_TYPES = {
+      scout:   { name: "Սահմանային Հետախույզ", hp: 52,  speed: 68, reward: 12, radius: 13, color: "#c93b2b", trim: "#f7dc81" },
+      raider:  { name: "Ասպատակող Հեծյալ",    hp: 105, speed: 48, reward: 18, radius: 15, color: "#9e1c24", trim: "#ffffff" },
+      armored: { name: "Պաշարող Զրահավոր",   hp: 230, speed: 32, reward: 28, radius: 18, color: "#4a1216", trim: "#d4a634" }
+    };
+
+    // -----------------------------------------------------------------------
+    // Դ. ԽԱՂԱՅԻՆ ՎԻՃԱԿ ԵՎ ՄԱԿԱՐԴԱԿԻ ՄԵԿՆԱՐԿ
+    // -----------------------------------------------------------------------
+    let game = null;
+    let selectedSlotId = null;
+    let volleyTargeting = false;
+    let mousePos = { x: 500, y: 280 };
+    let lastFrameTime = 0;
+
+    function createTower(typeKey) {
+      const base = TOWER_TYPES[typeKey];
+      return {
+        type: typeKey,
+        level: 1,
+        range: base.range,
+        fireRate: base.fireRate,
+        damage: base.damage,
+        splash: base.splash,
+        cooldown: 0
+      };
+    }
+
+    function renderLevelCards() {
+      const grid = document.getElementById("level-cards-grid");
+      grid.innerHTML = LEVELS.map((lvl, idx) => {
+        const isSelected = selectedLevelIndex === idx;
+        return `
+          <div onclick="selectCampaignLevel(${idx})"
+            class="rounded-xl p-3.5 border-2 transition cursor-pointer ${
+              isSelected
+                ? 'bg-[#1f160e] text-[#f4ebd9] border-[#d4a634] shadow-lg -translate-y-0.5'
+                : 'parchment-card hover:border-[#9c7418]'
+            }"
+          >
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${
+                isSelected ? 'bg-[#d4a634] text-[#1f160e]' : 'bg-[#8b1e24] text-white'
+              }">${lvl.badge}</span>
+              <span class="text-[11px] font-bold ${isSelected ? 'text-[#f7dc81]' : 'text-[#594636]'}">
+                ${lvl.difficulty}
+              </span>
+            </div>
+            <h3 class="font-armenian-serif font-bold text-sm sm:text-base">${lvl.title}</h3>
+            <p class="text-xs mt-1 leading-snug ${isSelected ? 'text-[#d6c5a7]' : 'text-[#594636]'}">${lvl.desc}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectCampaignLevel(idx) {
+      initAndUnlockAudio();
+      selectedLevelIndex = idx;
+      renderLevelCards();
+      playStinger([440, 554.37], 0.14);
+    }
+
+    function startCampaignLevel(idx) {
+      initAndUnlockAudio();
+      currentLevelIdx = idx;
+      const lvl = LEVELS[idx];
+
+      document.getElementById("title-screen").classList.add("hidden");
+      document.getElementById("end-modal").classList.add("hidden");
+      document.getElementById("game-arena").classList.remove("hidden");
+
+      game = {
+        level: lvl,
+        silver: lvl.startSilver,
+        grain: lvl.startGrain,
+        morale: lvl.startMorale,
+        caravansEscorted: 0,
+        caravanGoal: lvl.caravanGoal,
+        waveIdx: 0,
+        waveActive: false,
+        waveTimer: 3.0,
+        spawnQueue: [],
+        spawnTimer: 0,
+        caravanTimer: 7.5,
+        slots: lvl.slots.map(s => ({ ...s, tower: null })),
+        enemies: [],
+        caravans: [],
+        projectiles: [],
+        particles: [],
+        floatingTexts: [],
+        weatherParticles: Array.from({ length: lvl.weather === "winter" ? 65 : 22 }, () => ({
+          x: Math.random() * 1000,
+          y: Math.random() * 560,
+          r: lvl.weather === "winter" ? (Math.random() * 2.5 + 1.2) : 2,
+          vx: lvl.weather === "winter" ? (Math.random() * 18 - 9) : 22,
+          vy: lvl.weather === "winter" ? (Math.random() * 38 + 22) : 10
+        })),
+        volleyCd: 0,
+        hornCd: 0,
+        hornActiveTimer: 0,
+        speedMult: 1,
+        paused: false,
+        over: false
+      };
+
+      lvl.waves.forEach(w => { w._eventShown = false; });
+
+      closeSlotPopover();
+      volleyTargeting = false;
+      switchSoundtrack(`level${idx}`);
+      updateHud();
+
+      showBanner(`${lvl.title} — Սեղմե՛ք ոսկեգույն կետերին՝ ամրություն կառուցելու համար։`);
+      playStinger([293.66, 369.99, 440.00, 587.33], 0.24);
+
+      dispatchCaravanUnit(true);
+    }
+
+    function returnToTitle() {
+      initAndUnlockAudio();
+      if (game) game.paused = true;
+      document.getElementById("game-arena").classList.add("hidden");
+      document.getElementById("end-modal").classList.add("hidden");
+      document.getElementById("title-screen").classList.remove("hidden");
+      switchSoundtrack("menu");
+      renderLevelCards();
+    }
+
+    function launchNextLevel() {
+      const nextIdx = Math.min(LEVELS.length - 1, currentLevelIdx + 1);
+      startCampaignLevel(nextIdx);
+    }
+
+    // -----------------------------------------------------------------------
+    // Ե. ԱԼԻՔՆԵՐԻ ԵՎ ՔԱՐԱՎԱՆՆԵՐԻ ԿԱՌԱՎԱՐՈՒՄ
+    // -----------------------------------------------------------------------
+    function startWave(wIdx) {
+      if (!game || wIdx >= game.level.waves.length) return;
+      const waveDef = game.level.waves[wIdx];
+
+      if (waveDef.event && !waveDef._eventShown) {
+        waveDef._eventShown = true;
+        openEventModal(waveDef.event, () => beginWaveSpawning(wIdx));
+        return;
+      }
+      beginWaveSpawning(wIdx);
+    }
+
+    function beginWaveSpawning(wIdx) {
+      const waveDef = game.level.waves[wIdx];
+      game.waveActive = true;
+      game.spawnQueue = [];
+      for (let i = 0; i < waveDef.count; i++) {
+        const typeKey = waveDef.types[i % waveDef.types.length];
+        const pathIdx = i % game.level.paths.length;
+        game.spawnQueue.push({ typeKey, pathIdx, interval: waveDef.interval });
+      }
+      game.spawnTimer = 0.4;
+      document.getElementById("btn-next-wave").classList.add("hidden");
+      showBanner(`Ալիք ${wIdx + 1} / ${game.level.waves.length} — Հակառակորդը հարձակվում է։`);
+      setTicker(`Ալիք ${wIdx + 1}. Պաշտպանե՛ք քարավանները։`);
+      playStinger([146.83, 220.00, 293.66], 0.28);
+    }
+
+    function triggerNextWaveEarly() {
+      if (!game || game.waveActive || game.over) return;
+      game.silver += 15;
+      spawnFloatingText(850, 510, "+15 Արծաթ", "#f7dc81");
+      game.waveTimer = 0;
+      updateHud();
+    }
+
+    function spawnEnemy(typeKey, pathIdx) {
+      const proto = ENEMY_TYPES[typeKey];
+      const path = game.level.paths[pathIdx];
+      game.enemies.push({
+        type: typeKey,
+        name: proto.name,
+        hp: proto.hp,
+        maxHp: proto.hp,
+        speed: proto.speed,
+        reward: proto.reward,
+        radius: proto.radius,
+        color: proto.color,
+        trim: proto.trim,
+        pathIdx,
+        wpIdx: 1,
+        x: path[0].x,
+        y: path[0].y
+      });
+    }
+
+    function dispatchCaravanUnit(isFreeInitial = false) {
+      if (!game || game.over) return;
+      if (!isFreeInitial) {
+        if (game.grain < 15) {
+          showBanner("Հացահատիկի պաշարը բավարար չէ (անհրաժեշտ է 15)։");
+          return;
+        }
+        game.grain -= 15;
+      }
+      const pathIdx = Math.floor(Math.random() * game.level.paths.length);
+      const path = game.level.paths[pathIdx];
+      game.caravans.push({
+        hp: 100,
+        maxHp: 100,
+        speed: 44,
+        pathIdx,
+        wpIdx: 1,
+        x: path[0].x,
+        y: path[0].y
+      });
+      if (game.grain <= 0) {
+        triggerLevelEnd(false, "Արքունի հացահատիկի պաշարն ամբողջությամբ սպառվեց։");
+      }
+    }
+
+    function manualDispatchCaravan() {
+      if (!game || game.over) return;
+      if (game.grain < 15) {
+        showBanner("Լրացուցիչ քարավան ուղարկելու համար անհրաժեշտ է առնվազն 15 պաշար։");
+        return;
+      }
+      dispatchCaravanUnit(false);
+      spawnFloatingText(140, 110, "-15 Պաշար (Քարավանն ուղարկվեց)", "#e8c366");
+      setTicker("Լրացուցիչ քարավանն ուղևորվեց դեպի Սիս։");
+      playStinger([392.00, 493.88], 0.16);
+      updateHud();
+    }
+
+    // -----------------------------------------------------------------------
+    // Զ. ԱՄՐՈՒԹՅՈՒՆՆԵՐԻ ԿԱՌՈՒՑՈՒՄ, ԱՐԴԻԱԿԱՆԱՑՈՒՄ (I-III) ԵՎ ԶՈՐՈՒԹՅՈՒՆՆԵՐ
+    // -----------------------------------------------------------------------
+    function openSlotPopover(slot, clientX, clientY) {
+      selectedSlotId = slot.id;
+      const pop = document.getElementById("slot-popover");
+      const title = document.getElementById("popover-title");
+      const body = document.getElementById("popover-body");
+
+      if (!slot.tower) {
+        title.textContent = `Կառուցել Ամրություն (Դիրք #${slot.id + 1})`;
+        body.innerHTML = Object.entries(TOWER_TYPES).map(([key, t]) => {
+          const canAfford = game.silver >= t.cost;
+          return `
+            <button onclick="buildTowerOnSlot('${key}')" ${!canAfford ? 'disabled' : ''}
+              class="w-full text-left p-2 rounded-lg border transition flex items-center justify-between gap-2 cursor-pointer ${
+                canAfford
+                  ? 'bg-[#fbf5e8] hover:bg-[#efe0c4] border-[#9c7418]'
+                  : 'bg-[#e6d7b9]/50 border-[#bfa378] opacity-55 cursor-not-allowed'
+              }"
+            >
+              <div>
+                <div class="font-armenian-serif font-bold text-xs text-[#1f160e]">${t.name}</div>
+                <div class="text-[10px] text-[#594636] leading-tight">${t.desc}</div>
+              </div>
+              <span class="font-armenian-serif text-xs font-extrabold px-2 py-1 rounded bg-[#1f160e] text-[#f7dc81] shrink-0">
+                ${t.cost}
+              </span>
+            </button>
+          `;
+        }).join("");
+      } else {
+        const t = slot.tower;
+        const base = TOWER_TYPES[t.type];
+        const romanTier = ["I", "II", "III"][t.level - 1] || t.level;
+        const nextRoman = ["I", "II", "III"][t.level] || (t.level + 1);
+        const upgCost = base.upgradeCost * t.level;
+        const sellVal = Math.floor((base.cost + (t.level - 1) * base.upgradeCost) * 0.65);
+        const canUpgrade = t.level < 3 && game.silver >= upgCost;
+
+        title.textContent = `${base.name} (Մակարդակ ${romanTier})`;
+        body.innerHTML = `
+          <div class="text-xs text-[#594636] bg-[#e6d7b9]/70 p-2 rounded-lg border border-[#bfa378]">
+            ${t.type === 'depot'
+              ? `Բուժում է քարավանները և բերում <strong>+${20 * t.level} Արծաթ</strong> յուրաքանչյուր ալիքից հետո։`
+              : `Հարվածի ուժ. <strong>${t.damage}</strong> &bull; Հեռահարություն. <strong>${t.range}</strong>`}
+          </div>
+          ${t.level < 3 ? `
+            <button onclick="upgradeSelectedTower()" ${!canUpgrade ? 'disabled' : ''}
+              class="w-full font-armenian-serif font-bold text-xs py-2 px-3 rounded-lg border cursor-pointer transition ${
+                canUpgrade
+                  ? 'bg-[#1e466e] hover:bg-[#295c8f] text-white border-[#d4a634]'
+                  : 'bg-[#e6d7b9] text-[#594636] border-[#bfa378] opacity-60 cursor-not-allowed'
+              }"
+            >
+              Արդիականացնել մինչև ${nextRoman} (${upgCost} Արծաթ)
+            </button>
+          ` : `<div class="text-center text-xs font-bold text-[#455719]">Առավելագույն Ամրացում (Մակարդակ III)</div>`}
+          <button onclick="salvageSelectedTower()" class="w-full text-xs font-semibold text-[#8b1e24] hover:bg-[#8b1e24]/10 py-1.5 rounded-lg border border-[#8b1e24]/30 cursor-pointer">
+            Քանդել (+${sellVal} Արծաթ)
+          </button>
+        `;
+      }
+
+      pop.classList.remove("hidden");
+      const parentRect = document.getElementById("battle-canvas").getBoundingClientRect();
+      let left = clientX - parentRect.left - 130;
+      let top = clientY - parentRect.top + 16;
+      left = Math.max(10, Math.min(parentRect.width - 315, left));
+      top = Math.max(10, Math.min(parentRect.height - 220, top));
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
+
+    function closeSlotPopover() {
+      selectedSlotId = null;
+      document.getElementById("slot-popover").classList.add("hidden");
+    }
+
+    function buildTowerOnSlot(typeKey) {
+      if (!game || selectedSlotId === null) return;
+      const slot = game.slots.find(s => s.id === selectedSlotId);
+      const base = TOWER_TYPES[typeKey];
+      if (!slot || slot.tower || game.silver < base.cost) return;
+
+      game.silver -= base.cost;
+      slot.tower = createTower(typeKey);
+      spawnBurst(slot.x, slot.y, "#d4a634", 16);
+      spawnFloatingText(slot.x, slot.y - 20, `-${base.cost} Արծաթ`, "#ff8585");
+      playStinger([440, 587.33], 0.16);
+      closeSlotPopover();
+      updateHud();
+    }
+
+    function upgradeSelectedTower() {
+      if (!game || selectedSlotId === null) return;
+      const slot = game.slots.find(s => s.id === selectedSlotId);
+      if (!slot || !slot.tower || slot.tower.level >= 3) return;
+      const base = TOWER_TYPES[slot.tower.type];
+      const cost = base.upgradeCost * slot.tower.level;
+      if (game.silver < cost) return;
+
+      game.silver -= cost;
+      slot.tower.level++;
+      slot.tower.range += 22;
+      slot.tower.damage = Math.round(slot.tower.damage * 1.45);
+      slot.tower.fireRate = Math.max(0.35, slot.tower.fireRate * 0.88);
+
+      const roman = ["I", "II", "III"][slot.tower.level - 1];
+      spawnBurst(slot.x, slot.y, "#f7dc81", 20);
+      spawnFloatingText(slot.x, slot.y - 22, `Մակարդակ ${roman}`, "#f7dc81");
+      playStinger([523.25, 659.25, 783.99], 0.2);
+      closeSlotPopover();
+      updateHud();
+    }
+
+    function salvageSelectedTower() {
+      if (!game || selectedSlotId === null) return;
+      const slot = game.slots.find(s => s.id === selectedSlotId);
+      if (!slot || !slot.tower) return;
+      const base = TOWER_TYPES[slot.tower.type];
+      const refund = Math.floor((base.cost + (slot.tower.level - 1) * base.upgradeCost) * 0.65);
+
+      game.silver += refund;
+      slot.tower = null;
+      spawnFloatingText(slot.x, slot.y - 18, `+${refund} Արծաթ`, "#8ce070");
+      playStinger([330, 261.63], 0.15);
+      closeSlotPopover();
+      updateHud();
+    }
+
+    function activateVolleyTargeting() {
+      if (!game || game.over || game.volleyCd > 0) return;
+      closeSlotPopover();
+      volleyTargeting = !volleyTargeting;
+      showBanner(volleyTargeting
+        ? "ՆՇԱՆԱՌՈՒԹՅՈՒՆ. Սեղմե՛ք քարտեզի ցանկացած կետի՝ նետերի տեղատարափ ուղարկելու համար։"
+        : "Նետերի տեղատարափը չեղարկվեց։");
+    }
+
+    function executeVolleyAt(x, y) {
+      volleyTargeting = false;
+      game.volleyCd = 15;
+      playStinger([587.33, 440, 349.23], 0.2);
+
+      for (let i = 0; i < 28; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 88;
+        game.particles.push({
+          x: x + Math.cos(angle) * dist,
+          y: y + Math.sin(angle) * dist - 55,
+          vx: 0,
+          vy: 245,
+          life: 0.26,
+          maxLife: 0.26,
+          color: "#1f160e",
+          size: 3.2
+        });
+      }
+      spawnBurst(x, y, "#d4a634", 22);
+
+      let hits = 0;
+      game.enemies.forEach(e => {
+        if (Math.hypot(e.x - x, e.y - y) <= 95) {
+          e.hp -= 88;
+          hits++;
+        }
+      });
+      spawnFloatingText(x, y - 15, hits > 0 ? `Խոցվեց՝ ${hits} ջոկատ` : "Նետերի Հարված", "#f7dc81");
+      setTicker(`Նետերի տեղատարափը խոցեց ${hits} ջոկատ։`);
+    }
+
+    function triggerRoyalHorn() {
+      if (!game || game.over || game.hornCd > 0) return;
+      game.hornCd = 18;
+      game.hornActiveTimer = 7.0;
+      game.morale = Math.min(100, game.morale + 10);
+      playStinger([146.83, 220.00, 293.66], 0.35);
+      showBanner("ԱՐՔՈՒՆԻ ՇԵՓՈՐ. Քարավաններն արագացան (+10% Բարոյականություն):");
+      setTicker("Արքունի շեփորը հնչեց. զորքն ու քարավանները ոգևորվեցին։");
+      game.caravans.forEach(c => {
+        c.hp = Math.min(c.maxHp, c.hp + 25);
+        spawnBurst(c.x, c.y, "#8ce070", 12);
+      });
+      updateHud();
+    }
+
+    // -----------------------------------------------------------------------
+    // Է. ՄԱՐՏԱԿԱՆ ՇԱՐԺՄԱՆ ԹԱՐՄԱՑՈՒՄ
+    // -----------------------------------------------------------------------
+    function updateSimulation(dt) {
+      if (!game || game.paused || game.over) return;
+      const effDt = dt * game.speedMult;
+
+      if (game.volleyCd > 0) game.volleyCd = Math.max(0, game.volleyCd - effDt);
+      if (game.hornCd > 0) game.hornCd = Math.max(0, game.hornCd - effDt);
+      if (game.hornActiveTimer > 0) game.hornActiveTimer = Math.max(0, game.hornActiveTimer - effDt);
+
+      game.weatherParticles.forEach(p => {
+        p.x += p.vx * effDt;
+        p.y += p.vy * effDt;
+        if (p.y > 560) { p.y = 0; p.x = Math.random() * 1000; }
+        if (p.x > 1000) p.x = 0;
+        if (p.x < 0) p.x = 1000;
+      });
+
+      if (!game.waveActive) {
+        if (game.waveIdx < game.level.waves.length) {
+          game.waveTimer -= effDt;
+          const btn = document.getElementById("btn-next-wave");
+          btn.classList.remove("hidden");
+          btn.textContent = `Կանչել Ալիք ${game.waveIdx + 1}-ը (${Math.ceil(game.waveTimer)}վ) +15 Արծաթ`;
+          if (game.waveTimer <= 0) startWave(game.waveIdx);
+        }
+      } else {
+        if (game.spawnQueue.length > 0) {
+          game.spawnTimer -= effDt;
+          if (game.spawnTimer <= 0) {
+            const next = game.spawnQueue.shift();
+            spawnEnemy(next.typeKey, next.pathIdx);
+            game.spawnTimer = next.interval;
+          }
+        } else if (game.enemies.length === 0) {
+          game.waveActive = false;
+          let depotIncome = 0;
+          game.slots.forEach(s => {
+            if (s.tower && s.tower.type === "depot") {
+              const gain = 20 * s.tower.level;
+              depotIncome += gain;
+              spawnFloatingText(s.x, s.y - 20, `+${gain} Արծաթ`, "#8ce070");
+            }
+          });
+          if (depotIncome > 0) {
+            game.silver += depotIncome;
+            setTicker(`Մատակարարման կայանները բերեցին +${depotIncome} Արծաթ։`);
+          }
+
+          game.waveIdx++;
+          if (game.waveIdx >= game.level.waves.length && game.caravansEscorted >= game.caravanGoal) {
+            triggerLevelEnd(true);
+            return;
+          } else if (game.waveIdx < game.level.waves.length) {
+            game.waveTimer = 8.0;
+            showBanner(`Ալիք ${game.waveIdx}-ը ետ մղվեց։ Պատրաստվե՛ք Ալիք ${game.waveIdx + 1}-ին։`);
+          }
+        }
+      }
+
+      game.caravanTimer -= effDt;
+      if (game.caravanTimer <= 0 && (game.caravansEscorted + game.caravans.length) < game.caravanGoal + 3) {
+        if (game.grain >= 15) {
+          dispatchCaravanUnit(false);
+        }
+        game.caravanTimer = 10.0;
+      }
+
+      const hornSpeedBoost = game.hornActiveTimer > 0 ? 1.5 : 1.0;
+      for (let i = game.caravans.length - 1; i >= 0; i--) {
+        const c = game.caravans[i];
+        const path = game.level.paths[c.pathIdx];
+        const target = path[c.wpIdx];
+        const dx = target.x - c.x;
+        const dy = target.y - c.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 6) {
+          c.wpIdx++;
+          if (c.wpIdx >= path.length) {
+            game.caravans.splice(i, 1);
+            game.caravansEscorted++;
+            game.silver += 35;
+            game.grain += 25;
+            game.morale = Math.min(100, game.morale + 5);
+            spawnBurst(c.x, c.y, "#8ce070", 20);
+            spawnFloatingText(c.x - 45, c.y - 20, "+35 Արծաթ  +25 Պաշար", "#8ce070");
+            playStinger([523.25, 659.25, 783.99], 0.2);
+
+            if (game.caravansEscorted >= game.caravanGoal) {
+              triggerLevelEnd(true);
+              return;
+            }
+            continue;
+          }
+        } else {
+          const step = c.speed * hornSpeedBoost * effDt;
+          c.x += (dx / dist) * step;
+          c.y += (dy / dist) * step;
+        }
+      }
+
+      for (let i = game.enemies.length - 1; i >= 0; i--) {
+        const e = game.enemies[i];
+        if (e.hp <= 0) {
+          game.silver += e.reward;
+          spawnBurst(e.x, e.y, "#d4a634", 14);
+          spawnFloatingText(e.x, e.y - 12, `+${e.reward} Արծաթ`, "#f7dc81");
+          game.enemies.splice(i, 1);
+          continue;
+        }
+
+        let interceptedCaravan = null;
+        for (const c of game.caravans) {
+          if (Math.hypot(c.x - e.x, c.y - e.y) < 26) {
+            interceptedCaravan = c;
+            break;
+          }
+        }
+
+        if (interceptedCaravan) {
+          interceptedCaravan.hp -= 24 * effDt;
+          if (interceptedCaravan.hp <= 0) {
+            const cIdx = game.caravans.indexOf(interceptedCaravan);
+            if (cIdx !== -1) game.caravans.splice(cIdx, 1);
+            game.morale = Math.max(0, game.morale - 18);
+            spawnBurst(e.x, e.y, "#ff6b6b", 22);
+            spawnFloatingText(e.x, e.y - 18, "Քարավանը Կորավ (-18%)", "#ff6b6b");
+            setTicker("Տագնապ. հակառակորդը գրավեց հացահատիկի քարավանը։");
+            if (game.morale <= 0) {
+              triggerLevelEnd(false, "Քարավանների կորստից հետո զորքի բարոյականությունն ընկավ 0%-ի։");
+              return;
+            }
+          }
+        } else {
+          const path = game.level.paths[e.pathIdx];
+          const target = path[e.wpIdx];
+          const dx = target.x - e.x;
+          const dy = target.y - e.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 6) {
+            e.wpIdx++;
+            if (e.wpIdx >= path.length) {
+              game.enemies.splice(i, 1);
+              game.morale = Math.max(0, game.morale - 15);
+              spawnBurst(e.x, e.y, "#ff6b6b", 20);
+              spawnFloatingText(e.x - 45, e.y - 18, "Սիսը Ճեղքվեց (-15%)", "#ff6b6b");
+              setTicker("Զգուշացում. թշնամին մոտեցավ Սիսի դարպասներին։");
+              if (game.morale <= 0) {
+                triggerLevelEnd(false, "Սիսի պաշտպանությունը ճեղքվեց, և բարոյականությունն ընկավ 0%-ի։");
+                return;
+              }
+              continue;
+            }
+          } else {
+            e.x += (dx / dist) * e.speed * effDt;
+            e.y += (dy / dist) * e.speed * effDt;
+          }
+        }
+      }
+
+      const fireBoost = game.hornActiveTimer > 0 ? 1.5 : 1.0;
+      game.slots.forEach(s => {
+        if (!s.tower) return;
+        const t = s.tower;
+        t.cooldown = Math.max(0, t.cooldown - effDt * fireBoost);
+
+        if (t.type === "depot") {
+          if (t.cooldown <= 0) {
+            let healed = false;
+            game.caravans.forEach(c => {
+              if (Math.hypot(c.x - s.x, c.y - s.y) <= t.range && c.hp < c.maxHp) {
+                c.hp = Math.min(c.maxHp, c.hp + 16 * t.level);
+                spawnBurst(c.x, c.y, "#8ce070", 6);
+                healed = true;
+              }
+            });
+            if (healed) t.cooldown = t.fireRate;
+          }
+          return;
+        }
+
+        if (t.cooldown <= 0) {
+          let bestTarget = null;
+          let bestScore = -1;
+          game.enemies.forEach(e => {
+            const d = Math.hypot(e.x - s.x, e.y - s.y);
+            if (d <= t.range) {
+              const score = e.wpIdx * 1000 - d;
+              if (score > bestScore) {
+                bestScore = score;
+                bestTarget = e;
+              }
+            }
+          });
+
+          if (bestTarget) {
+            t.cooldown = t.fireRate;
+            game.projectiles.push({
+              x: s.x,
+              y: s.y - 10,
+              tx: bestTarget.x,
+              ty: bestTarget.y,
+              target: bestTarget,
+              speed: t.type === "trebuchet" ? 295 : 490,
+              damage: t.damage,
+              splash: t.splash,
+              type: t.type
+            });
+          }
+        }
+      });
+
+      for (let i = game.projectiles.length - 1; i >= 0; i--) {
+        const p = game.projectiles[i];
+        if (p.target && p.target.hp > 0) {
+          p.tx = p.target.x;
+          p.ty = p.target.y;
+        }
+        const dx = p.tx - p.x;
+        const dy = p.ty - p.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 12) {
+          if (p.splash > 0) {
+            spawnBurst(p.tx, p.ty, "#d4a634", 16);
+            game.enemies.forEach(e => {
+              if (Math.hypot(e.x - p.tx, e.y - p.ty) <= p.splash) e.hp -= p.damage;
+            });
+          } else if (p.target && p.target.hp > 0) {
+            p.target.hp -= p.damage;
+            spawnBurst(p.tx, p.ty, "#1f160e", 6);
+          }
+          game.projectiles.splice(i, 1);
+        } else {
+          p.x += (dx / dist) * p.speed * effDt;
+          p.y += (dy / dist) * p.speed * effDt;
+        }
+      }
+
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx * effDt;
+        pt.y += pt.vy * effDt;
+        pt.life -= effDt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+      for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = game.floatingTexts[i];
+        ft.y -= 26 * effDt;
+        ft.life -= effDt;
+        if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+      }
+
+      updateHud();
+    }
+
+    // -----------------------------------------------------------------------
+    // Ը. ԿԻԼԻԿԻԱՅԻ ՔԱՐՏԵԶԻ ԵՎ ՄԱՐՏԱԴԱՇՏԻ ՆԿԱՐԱԳՐՈՒՄ (CANVAS)
+    // -----------------------------------------------------------------------
+    function renderCanvas() {
+      const canvas = document.getElementById("battle-canvas");
+      if (!canvas || !game) return;
+      const ctx = canvas.getContext("2d");
+
+      if (canvas.width !== 1000 || canvas.height !== 560) {
+        canvas.width = 1000;
+        canvas.height = 560;
+      }
+
+      const theme = game.level.theme;
+
+      // 1. Մագաղաթյա Հողատարածք
+      ctx.fillStyle = theme.ground;
+      ctx.fillRect(0, 0, 1000, 560);
+
+      // Քարտեզագրական Ցանց
+      ctx.strokeStyle = "rgba(110, 81, 41, 0.14)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 1000; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 560); ctx.stroke();
+      }
+      for (let y = 0; y < 560; y += 80) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1000, y); ctx.stroke();
+      }
+
+      // 2. Կիդնոս և Ջահան Գետեր
+      if (theme.riverX) {
+        ctx.save();
+        ctx.strokeStyle = "#4d8da8";
+        ctx.lineWidth = 34;
+        ctx.beginPath();
+        ctx.moveTo(theme.riverX, 0);
+        ctx.bezierCurveTo(theme.riverX - 35, 190, theme.riverX + 35, 370, theme.riverX, 560);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#9cd5ed";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath();
+        ctx.moveTo(theme.riverX, 0);
+        ctx.bezierCurveTo(theme.riverX - 35, 190, theme.riverX + 35, 370, theme.riverX, 560);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Առևտրային և Ռազմական Ճանապարհներ
+      game.level.paths.forEach(path => {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 44;
+        ctx.beginPath();
+        path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+
+        ctx.strokeStyle = theme.road;
+        ctx.lineWidth = 36;
+        ctx.beginPath();
+        path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 244, 214, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 12]);
+        ctx.beginPath();
+        path.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 4. Կիլիկիայի Պատմական Վայրեր (Սիս, Այաս, Լամբրոն, Տարսոն, Կոռիկոս)
+      game.level.landmarks.forEach(lm => {
+        ctx.save();
+        ctx.translate(lm.x, lm.y);
+        if (lm.type === "capital") {
+          ctx.fillStyle = "#8b1e24";
+          ctx.strokeStyle = "#d4a634";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 34, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#f7dc81";
+          ctx.beginPath();
+          ctx.moveTo(-14, 8); ctx.lineTo(-16, -8); ctx.lineTo(-7, 0);
+          ctx.lineTo(0, -13); ctx.lineTo(7, 0); ctx.lineTo(16, -8); ctx.lineTo(14, 8);
+          ctx.closePath();
+          ctx.fill();
+        } else if (lm.type === "blockaded") {
+          ctx.fillStyle = "#3b1719";
+          ctx.strokeStyle = "#c93b2b";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = "#ff6b6b";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-10, -10); ctx.lineTo(10, 10);
+          ctx.moveTo(10, -10); ctx.lineTo(-10, 10);
+          ctx.stroke();
+        } else if (lm.type === "mountain") {
+          ctx.fillStyle = "#9e8b70";
+          ctx.strokeStyle = "#5c4d3c";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-36, 18); ctx.lineTo(-12, -24); ctx.lineTo(10, 18);
+          ctx.moveTo(-8, 18); ctx.lineTo(16, -28); ctx.lineTo(40, 18);
+          ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = "#1f160e";
+          ctx.strokeStyle = "#d4a634";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#f7dc81";
+          ctx.fillRect(-10, -8, 20, 16);
+        }
+
+        ctx.font = "800 10.5px 'Noto Serif Armenian', serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = lm.type === "blockaded" ? "#8b1e24" : "#1f160e";
+        ctx.fillText(lm.label, 0, 46);
+        ctx.restore();
+      });
+
+      // 5. Ամրությունների Դիրքեր և Կառուցված Աշտարակներ
+      game.slots.forEach(s => {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+
+        if (!s.tower) {
+          ctx.fillStyle = "rgba(31, 22, 14, 0.74)";
+          ctx.strokeStyle = selectedSlotId === s.id ? "#ffffff" : "#d4a634";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#f7dc81";
+          ctx.font = "bold 20px 'Noto Sans Armenian', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("+", 0, 1);
+        } else {
+          const t = s.tower;
+          const base = TOWER_TYPES[t.type];
+
+          if (selectedSlotId === s.id || game.hornActiveTimer > 0) {
+            ctx.strokeStyle = game.hornActiveTimer > 0 ? "rgba(212, 166, 52, 0.55)" : "rgba(30, 70, 110, 0.45)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, t.range, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = base.color;
+          ctx.strokeStyle = "#f7dc81";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#fbf5e8";
+          if (t.type === "archer") {
+            ctx.beginPath();
+            ctx.moveTo(0, -12); ctx.lineTo(9, 8); ctx.lineTo(0, 4); ctx.lineTo(-9, 8);
+            ctx.closePath();
+            ctx.fill();
+          } else if (t.type === "trebuchet") {
+            ctx.fillRect(-10, -6, 20, 12);
+            ctx.strokeStyle = "#f7dc81";
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-8, 6); ctx.lineTo(10, -10); ctx.stroke();
+          } else {
+            ctx.fillRect(-4, -10, 8, 20);
+            ctx.fillRect(-10, -4, 20, 8);
+          }
+
+          ctx.fillStyle = "#f7dc81";
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("★".repeat(t.level), 0, -28);
+        }
+        ctx.restore();
+      });
+
+      // 6. Ոսկեգույն Հացահատիկի Քարավաններ
+      game.caravans.forEach(c => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+
+        ctx.fillStyle = "#d4a634";
+        ctx.strokeStyle = "#1f160e";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(-16, -11, 32, 22, 6);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#fbf5e8";
+        ctx.beginPath();
+        ctx.arc(0, -2, 8, Math.PI, 0);
+        ctx.fill();
+
+        const hpRatio = Math.max(0, c.hp / c.maxHp);
+        ctx.fillStyle = "#1f160e";
+        ctx.fillRect(-16, -20, 32, 5);
+        ctx.fillStyle = hpRatio > 0.4 ? "#59b842" : "#ff5252";
+        ctx.fillRect(-15, -19, 30 * hpRatio, 3);
+
+        ctx.restore();
+      });
+
+      // 7. Հակառակորդի Ջոկատներ (Աբստրակտ Զինանշանային Վահաններ)
+      game.enemies.forEach(e => {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+
+        ctx.fillStyle = e.color;
+        ctx.strokeStyle = e.trim;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-e.radius, -e.radius * 0.8);
+        ctx.lineTo(e.radius, -e.radius * 0.8);
+        ctx.lineTo(e.radius, 0);
+        ctx.quadraticCurveTo(e.radius, e.radius * 1.1, 0, e.radius * 1.35);
+        ctx.quadraticCurveTo(-e.radius, e.radius * 1.1, -e.radius, 0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = e.trim;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-5, -2); ctx.lineTo(0, 4); ctx.lineTo(5, -2);
+        ctx.stroke();
+
+        const hpRatio = Math.max(0, e.hp / e.maxHp);
+        ctx.fillStyle = "#120c08";
+        ctx.fillRect(-15, -e.radius - 10, 30, 5);
+        ctx.fillStyle = "#ff6b6b";
+        ctx.fillRect(-14, -e.radius - 9, 28 * hpRatio, 3);
+
+        ctx.restore();
+      });
+
+      // 8. Նետեր և Բաբանի Քարեր
+      game.projectiles.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (p.type === "trebuchet") {
+          ctx.fillStyle = "#4a3b2c";
+          ctx.strokeStyle = "#f7dc81";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 7, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        } else {
+          const angle = Math.atan2(p.ty - p.y, p.tx - p.x);
+          ctx.rotate(angle);
+          ctx.strokeStyle = "#1f160e";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-8, 0); ctx.lineTo(8, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 9. Մասնիկներ և Եղանակ (Ձյուն կամ Աշնանային Փոշի)
+      game.particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      game.weatherParticles.forEach(wp => {
+        ctx.fillStyle = game.level.weather === "winter" ? "rgba(255,255,255,0.82)" : "rgba(212,166,52,0.35)";
+        ctx.beginPath();
+        ctx.arc(wp.x, wp.y, wp.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 10. Նետերի Տեղատարափի Նշանառություն
+      if (volleyTargeting) {
+        ctx.save();
+        ctx.strokeStyle = "#8b1e24";
+        ctx.fillStyle = "rgba(139, 30, 36, 0.16)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(mousePos.x, mousePos.y, 95, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 11. Թռչող Գրառումներ
+      game.floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life);
+        ctx.font = "800 13px 'Noto Sans Armenian', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#120c08";
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // Թ. ԿԱՌԱՎԱՐՈՒՄ, HUD ԵՎ ՊԱՏՈՒՀԱՆՆԵՐ
+    // -----------------------------------------------------------------------
+    function getLogicalCoords(clientX, clientY) {
+      const canvas = document.getElementById("battle-canvas");
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * 1000,
+        y: ((clientY - rect.top) / rect.height) * 560
+      };
+    }
+
+    function setupCanvasEvents() {
+      const canvas = document.getElementById("battle-canvas");
+      canvas.addEventListener("mousemove", (e) => {
+        mousePos = getLogicalCoords(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener("click", (e) => {
+        if (!game || game.over) return;
+        const pt = getLogicalCoords(e.clientX, e.clientY);
+
+        if (volleyTargeting) {
+          executeVolleyAt(pt.x, pt.y);
+          return;
+        }
+
+        const clickedSlot = game.slots.find(s => Math.hypot(s.x - pt.x, s.y - pt.y) <= 28);
+        if (clickedSlot) {
+          openSlotPopover(clickedSlot, e.clientX, e.clientY);
+        } else {
+          closeSlotPopover();
+        }
+      });
+    }
+
+    function updateHud() {
+      if (!game) return;
+      document.getElementById("hud-level-title").textContent = game.level.title;
+      document.getElementById("hud-level-subtitle").textContent = game.level.subtitle;
+      const wNum = Math.min(game.waveIdx + 1, game.level.waves.length);
+      document.getElementById("hud-wave-badge").textContent = `Ալիք ${wNum} / ${game.level.waves.length}`;
+
+      document.getElementById("hud-silver").textContent = game.silver;
+      document.getElementById("hud-grain").textContent = game.grain;
+      document.getElementById("hud-morale").textContent = `${game.morale}%`;
+      document.getElementById("hud-caravans").textContent = `${game.caravansEscorted} / ${game.caravanGoal}`;
+
+      const vText = document.getElementById("volley-cd-text");
+      vText.textContent = game.volleyCd > 0 ? `${Math.ceil(game.volleyCd)}վ` : (volleyTargeting ? "ԸՆՏՐԵԼ ԿԵՏ" : "ՊԱՏՐԱՍՏ");
+
+      const hText = document.getElementById("horn-cd-text");
+      hText.textContent = game.hornCd > 0 ? `${Math.ceil(game.hornCd)}վ` : (game.hornActiveTimer > 0 ? "ԱԿՏԻՎ" : "ՊԱՏՐԱՍՏ");
+    }
+
+    function openEventModal(ev, onComplete) {
+      game.paused = true;
+      document.getElementById("event-title").textContent = ev.title;
+      document.getElementById("event-desc").textContent = ev.desc;
+      const box = document.getElementById("event-choices");
+      box.innerHTML = ev.choices.map((ch, idx) => `
+        <button onclick="chooseEventOption(${idx})" class="w-full font-armenian-serif font-bold text-xs sm:text-sm bg-[#1f160e] hover:bg-[#8b1e24] text-[#f4ebd9] px-4 py-3 rounded-xl border border-[#d4a634] cursor-pointer transition">
+          ${ch.text}
+        </button>
+      `).join("");
+
+      window._activeEvent = { ev, onComplete };
+      document.getElementById("event-modal").classList.remove("hidden");
+    }
+
+    function chooseEventOption(idx) {
+      const data = window._activeEvent;
+      if (!data) return;
+      data.ev.choices[idx].apply(game);
+      document.getElementById("event-modal").classList.add("hidden");
+      game.paused = false;
+      updateHud();
+      if (data.onComplete) data.onComplete();
+    }
+
+    function triggerLevelEnd(isVictory, defeatReason = "") {
+      game.over = true;
+      closeSlotPopover();
+
+      const modal = document.getElementById("end-modal");
+      const banner = document.getElementById("end-banner");
+      const title = document.getElementById("end-title");
+      const stars = document.getElementById("end-stars");
+      const summary = document.getElementById("end-summary");
+      const nextBtn = document.getElementById("btn-next-level");
+
+      document.getElementById("end-caravans").textContent = `${game.caravansEscorted} / ${game.caravanGoal}`;
+      document.getElementById("end-grain").textContent = game.grain;
+      document.getElementById("end-morale").textContent = `${game.morale}%`;
+
+      if (isVictory) {
+        playStinger([293.66, 369.99, 440.00, 587.33, 739.99, 880.00], 0.36);
+        banner.style.backgroundColor = "#1f4734";
+        title.textContent = `${game.level.title} — Պաշտպանված Է`;
+
+        const starCount = game.morale >= 80 ? 3 : (game.morale >= 45 ? 2 : 1);
+        stars.innerHTML = "&#9733;".repeat(starCount) + "<span class='opacity-30'>" + "&#9733;".repeat(3 - starCount) + "</span>";
+        summary.textContent = `Լևոն Դ թագավորի մատակարարման ուղիները դիմացան։ Չնայած Այասի շրջափակմանը՝ հացահատիկի քարավանները բարեհաջող հասան մայրաքաղաք Սիս։`;
+
+        if (currentLevelIdx + 1 < LEVELS.length) {
+          nextBtn.classList.remove("hidden");
+        } else {
+          nextBtn.classList.add("hidden");
+          title.textContent = "Կիլիկիան Փրկված Է։ Արշավանքն Ավարտվեց";
+        }
+      } else {
+        playStinger([293.66, 261.63, 233.08, 220.00, 146.83], 0.42);
+        banner.style.backgroundColor = "#661419";
+        title.textContent = "Մատակարարման Ուղին Ընդհատվեց";
+        stars.innerHTML = "<span class='opacity-30'>&#9733;&#9733;&#9733;</span>";
+        summary.textContent = defeatReason || "Հակառակորդը կտրեց դեպի Սիս տանող ճանապարհը։ Տեղադրե՛ք Տավրոսյան բաբաններ և Մատակարարման կայաններ՝ քարավանները պաշտպանելու համար։";
+        nextBtn.classList.add("hidden");
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function toggleSpeed() {
+      if (!game) return;
+      game.speedMult = game.speedMult === 1 ? 2 : 1;
+      document.getElementById("btn-speed").textContent = `${game.speedMult}x`;
+    }
+
+    function togglePause() {
+      if (!game || game.over) return;
+      game.paused = !game.paused;
+      document.getElementById("btn-pause").textContent = game.paused ? "Շարունակել" : "Դադար";
+    }
+
+    function toggleGuideModal(show) {
+      document.getElementById("howto-modal").classList.toggle("hidden", !show);
+    }
+
+    function showBanner(msg) {
+      const el = document.getElementById("map-banner");
+      if (el) el.textContent = msg;
+    }
+
+    function setTicker(msg) {
+      const el = document.getElementById("live-ticker");
+      if (el) el.textContent = msg;
+    }
+
+    function spawnBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 85 + 25;
+        game.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.45,
+          maxLife: 0.45,
+          color,
+          size: Math.random() * 3.5 + 1.5
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      if (!game) return;
+      game.floatingTexts.push({ x, y, text, color, life: 1.35 });
+    }
+
+    function mainLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      updateSimulation(dt);
+      renderCanvas();
+      requestAnimationFrame(mainLoop);
+    }
+
+    function initTitleEmbers() {
+      const canvas = document.getElementById("title-embers");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const embers = Array.from({ length: 45 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.2 + 0.8,
+        vy: -Math.random() * 0.5 - 0.2,
+        vx: (Math.random() - 0.5) * 0.3
+      }));
+      function step() {
+        if (!document.getElementById("title-screen").classList.contains("hidden")) {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          embers.forEach(e => {
+            e.x += e.vx; e.y += e.vy;
+            if (e.y < -10) { e.y = canvas.height + 10; e.x = Math.random() * canvas.width; }
+            ctx.fillStyle = "rgba(247, 220, 129, 0.55)";
+            ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    window.onload = function () {
+      renderLevelCards();
+      setupCanvasEvents();
+      initTitleEmbers();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
