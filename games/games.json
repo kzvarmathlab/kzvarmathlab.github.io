@@ -25,7 +25,9 @@
       "description": "Hold Sis through 20 turns of the Mamluk siege as King Levon V, choosing one royal decree a turn to keep your grain, silver and morale above zero.",
       "description_hy": "Լեւոն Ե. թագաւորին դերով պահեցէք Սիսը մամլուքներու պաշարումին քսան հերթերուն, ամէն հերթի մէկ հրաման ընտրելով, որպէսզի ձեր հացահատիկը, արծաթը եւ բարոյականը զրոյէն վեր մնան։",
       "path": "games/last-winter-of-sis/index.html",
-      "thumb": "games/last-winter-of-sis/thumb.png"
+      "thumb": "games/last-winter-of-sis/thumb.png",
+      "title_hy": "Սիսի վերջին ձմեռը",
+      "path_hy": "games/last-winter-of-sis-hy.html"
     },
     {
       "id": "defenders-of-cilicia",
@@ -37,6 +39,23 @@
       "path": "games/defenders-of-cilicia/index.html",
       "path_hy": "games/defenders-of-cilicia/index-hy.html",
       "thumb": "games/defenders-of-cilicia/thumb.png"
+    },
+    {
+      "id": "king-levon-siege-of-cilicia",
+      "title": "King Levon: Siege of Cilicia",
+      "title_hy": "Լեւոն Ա. թագաւոր. Կիլիկիոյ պաշարումը",
+      "description": "Defend the walls through waves of attackers in this bilingual arcade game. Switch between English and Armenian in the game.",
+      "description_hy": "Պաշտպանեցէք պարիսպները յարձակումներու դէմ։ Խաղին մէջ կրնաք ընտրել հայերէնը կամ անգլերէնը։",
+      "path": "games/king-levon-siege-of-cilicia.html",
+      "path_hy": "games/king-levon-siege-of-cilicia.html"
+    },
+    {
+      "id": "keep-the-gates-open",
+      "title": "Cilicia: Keep the Gates Open",
+      "title_hy": "Կիլիկիա. բաց պահեցէք դռները",
+      "description": "Manage supplies, trade routes, and diplomacy as Cilicia faces decades of upheaval, 1330–1380.",
+      "description_hy": "Տնօրինեցէք Կիլիկիոյ պարենը, առեւտուրի ճամբաներն ու դիւանագիտութիւնը 1330–1380-ի տագնապալի տարիներուն։",
+      "path": "games/keep-the-gates-open.html"
     }
   ]
 }

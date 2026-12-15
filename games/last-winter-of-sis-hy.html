@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Սիսի Վերջին Ձմեռը (1374–1375) — Կիլիկիոյ Հայկական Թագաւորութիւն</title>
+  <style>
+    :root {
+      --bg-dark: #140e0a;
+      --parchment: #f5ebd4;
+      --parchment-card: #fbf4e4;
+      --parchment-dark: #e4d2ad;
+      --gold: #c9a03b;
+      --gold-bright: #f7d979;
+      --crimson: #871c22;
+      --crimson-hover: #a8242b;
+      --royal-blue: #1f3b5c;
+      --ink: #241911;
+      --ink-muted: #5c4736;
+      --green: #296348;
+      --danger-red: #b8252d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Sylfaen", "DejaVu Serif", "Noto Serif Armenian", "Georgia", serif;
+      background: radial-gradient(circle at center, #2d1e14 0%, #110b08 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      max-width: 1160px;
+      width: 100%;
+      background: var(--parchment);
+      background-image: linear-gradient(to bottom right, rgba(255,255,255,0.35), rgba(186,158,108,0.22));
+      border: 3px solid var(--gold);
+      border-radius: 12px;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.8), inset 0 0 28px rgba(139, 108, 66, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #470d11 0%, #7c181e 50%, #3a090d 100%);
+      color: var(--parchment);
+      padding: 14px 20px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.5rem;
+      color: var(--gold-bright);
+      text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.75);
+      letter-spacing: 0.3px;
+    }
+
+    .title-group .subtitle {
+      font-size: 0.88rem;
+      color: #eedec0;
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      background: rgba(18, 10, 7, 0.65);
+      color: var(--gold-bright);
+      border: 1.5px solid var(--gold);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: bold;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    /* Setup / Royal Council Screen */
+    #setup-screen {
+      padding: 22px 24px 28px;
+      text-align: center;
+    }
+
+    #setup-screen h2 {
+      color: var(--crimson);
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+
+    .intro-text {
+      max-width: 820px;
+      margin: 0 auto 18px;
+      line-height: 1.6;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .monarch-card {
+      background: var(--parchment-dark);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px 18px;
+      max-width: 780px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .portrait-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2.5px solid var(--gold);
+      background: #efe3c6;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .advisors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .advisor-card {
+      background: var(--parchment-card);
+      border: 2px solid #b5945b;
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .advisor-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--crimson);
+      box-shadow: 0 8px 20px rgba(135, 28, 34, 0.22);
+    }
+
+    .advisor-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .advisor-header h3 {
+      color: var(--crimson);
+      font-size: 1.12rem;
+    }
+
+    .advisor-role {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .advisor-bio {
+      font-size: 0.9rem;
+      line-height: 1.48;
+      margin-bottom: 12px;
+    }
+
+    .advisor-stats {
+      border-top: 1px dashed #b5945b;
+      padding-top: 9px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .bonus-line {
+      color: var(--green);
+      font-weight: bold;
+    }
+
+    .malus-line {
+      color: var(--crimson);
+      margin-top: 3px;
+    }
+
+    .select-advisor-btn {
+      margin-top: 12px;
+      width: 100%;
+      background: linear-gradient(180deg, #9e2229 0%, #73151a 100%);
+      color: #fff8eb;
+      border: 1.5px solid var(--gold);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Main Gameplay Screen */
+    #game-screen {
+      display: none;
+      padding: 14px 18px 18px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--parchment-card);
+      border: 2px solid #b5945b;
+      border-radius: 9px;
+      padding: 9px 13px;
+      transition: all 0.25s ease;
+    }
+
+    .stat-card.danger {
+      background: #fae1e3;
+      border-color: var(--danger-red);
+      animation: dangerPulse 1.15s infinite ease-in-out;
+    }
+
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(184, 37, 45, 0); }
+      50% { box-shadow: 0 0 14px rgba(184, 37, 45, 0.7); }
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: bold;
+    }
+
+    .stat-value {
+      font-size: 1.28rem;
+      font-weight: bold;
+      color: var(--ink);
+      margin-top: 3px;
+    }
+
+    .danger-badge {
+      display: none;
+      font-size: 0.72rem;
+      background: var(--danger-red);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .stat-card.danger .danger-badge {
+      display: inline-block;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #dfd0b2;
+      border-radius: 4px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* Two-Column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 880px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .map-card {
+      background: var(--parchment-card);
+      border: 2px solid #9c7a44;
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .map-header h2 {
+      font-size: 1rem;
+      color: var(--crimson);
+    }
+
+    .season-pill {
+      font-size: 0.8rem;
+      background: var(--parchment-dark);
+      border: 1px solid #9c7a44;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    svg#cilicia-map {
+      width: 100%;
+      height: auto;
+      border: 2px solid #8a6938;
+      border-radius: 8px;
+      background: #e2cfa6;
+      display: block;
+    }
+
+    .landmark-node {
+      cursor: pointer;
+    }
+
+    .landmark-node:hover circle.marker-core {
+      stroke: var(--gold-bright);
+      stroke-width: 3.5;
+    }
+
+    .supply-route {
+      opacity: 0.32;
+      transition: opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+
+    .supply-route.highlighted {
+      opacity: 1;
+      stroke-width: 5.5;
+      filter: drop-shadow(0 0 4px rgba(201, 160, 59, 0.9));
+    }
+
+    .inspector-box {
+      margin-top: 9px;
+      background: #efe4ca;
+      border: 1.5px solid #b5945b;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      min-height: 62px;
+    }
+
+    /* Right Column: Council, Orders, Event Card, Chronicle */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .council-banner {
+      background: var(--parchment-dark);
+      border: 1.5px solid #9c7a44;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 0.88rem;
+    }
+
+    .mini-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .orders-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-card {
+      background: var(--parchment-card);
+      border: 2px solid #a88751;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .order-card:hover:not(:disabled) {
+      background: #fffcf2;
+      border-color: var(--crimson);
+      transform: translateX(3px);
+      box-shadow: 0 4px 12px rgba(135, 28, 34, 0.16);
+    }
+
+    .order-card:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #e6dac0;
+    }
+
+    .order-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      color: var(--crimson);
+      font-size: 0.96rem;
+      margin-bottom: 3px;
+    }
+
+    .order-yield {
+      font-size: 0.8rem;
+      background: #e4f0e8;
+      color: var(--green);
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .order-desc {
+      font-size: 0.84rem;
+      color: var(--ink);
+      line-height: 1.38;
+    }
+
+    .order-cost {
+      font-size: 0.8rem;
+      color: var(--royal-blue);
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    /* Historical Event Card Box */
+    #event-panel {
+      display: none;
+      background: #fff8e6;
+      border: 3px solid var(--crimson);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    .event-badge {
+      display: inline-block;
+      background: var(--crimson);
+      color: #fff8eb;
+      font-size: 0.76rem;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    #event-panel h3 {
+      color: var(--crimson);
+      font-size: 1.12rem;
+      margin-bottom: 6px;
+    }
+
+    #event-desc {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .event-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-choice-btn {
+      background: linear-gradient(180deg, #962026 0%, #6e1419 100%);
+      color: #fff9ed;
+      border: 1.5px solid var(--gold);
+      border-radius: 7px;
+      padding: 9px 12px;
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.89rem;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .event-choice-btn:hover {
+      background: var(--crimson-hover);
+    }
+
+    /* Chronicle Log */
+    .chronicle-box {
+      background: #221710;
+      color: #f0e3c8;
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      max-height: 155px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+
+    .chronicle-entry {
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(201, 160, 59, 0.25);
+    }
+
+    /* End Screen */
+    #end-screen {
+      display: none;
+      padding: 26px 22px;
+      text-align: center;
+    }
+
+    #end-title {
+      font-size: 1.7rem;
+      margin-bottom: 12px;
+    }
+
+    .end-card {
+      max-width: 780px;
+      margin: 0 auto 18px;
+      background: var(--parchment-card);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: left;
+      line-height: 1.6;
+      font-size: 0.98rem;
+    }
+
+    .history-callout {
+      margin-top: 12px;
+      padding: 12px;
+      background: #efe2c4;
+      border-left: 4px solid var(--crimson);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    .restart-btn {
+      background: linear-gradient(180deg, #9e2229 0%, #73151a 100%);
+      color: var(--gold-bright);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      padding: 11px 24px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Collapsible Sources Drawer */
+    #sources-drawer {
+      display: none;
+      background: #ebe0c4;
+      border-top: 2px solid var(--gold);
+      padding: 14px 20px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    #sources-drawer a {
+      color: var(--crimson);
+      font-weight: bold;
+    }
+
+    /* Custom Message Box (No alert/confirm used) */
+    #toast-banner {
+      display: none;
+      background: #470d11;
+      color: var(--gold-bright);
+      border-bottom: 2px solid var(--gold);
+      padding: 9px 16px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header>
+    <div class="title-group">
+      <h1>🏰 Սիսի Վերջին Ձմեռը (1374–1375)</h1>
+      <div class="subtitle">Կիլիկիոյ Հայկական Թագաւորութիւն • Լեւոն Ե. Լուսինեան Թագաւորի Պաշարումը</div>
+    </div>
+    <div class="header-controls">
+      <button class="pill-btn" id="btn-music" onclick="toggleMusic()">🎵 Երաժշտութիւն՝ Միացուած</button>
+      <button class="pill-btn" id="btn-sfx" onclick="toggleSfx()">🔊 Ձայներ՝ Միացուած</button>
+      <button class="pill-btn" onclick="toggleSources()">📜 Պատմական Աղբիւրներ</button>
+    </div>
+  </header>
+
+  <div id="toast-banner"></div>
+
+  <!-- 1. ROYAL COUNCIL ADVISOR SELECTION SCREEN -->
+  <section id="setup-screen">
+    <h2>Արքունի Խորհուրդի Նշանակում</h2>
+    <p class="intro-text">
+      1374-ի ամառն է։ Եգիպտոսի Մամլուքներու բանակը շրջապատած է Կիլիկիոյ մայրաքաղաք <strong>Սիսը</strong>։ Ձեր նպատակն է պաշարուած բերդաքաղաքը մատակարարել եւ պաշտպանել <strong>20 շրջան</strong> (1374 Յուլիսէն մինչեւ 1375 Ապրիլ)՝ պահպանելով <strong>Ցորենը</strong>, <strong>Արծաթը</strong> եւ <strong>Բարոյականը</strong>։ Եթէ որեւէ պաշար իջնէ 0-ի, Սիսը կ՚իյնայ։
+    </p>
+
+    <div class="monarch-card">
+      <div class="portrait-ring" id="king-portrait-box"></div>
+      <div>
+        <strong style="font-size:1.05rem; color:var(--crimson);">👑 Լեւոն Ե. Լուսինեան — Կիլիկիոյ Հայոց Վերջին Թագաւորը</strong>
+        <p style="font-size:0.9rem; margin-top:4px; line-height:1.45;">
+          «Աստուած պահապան Սիսի պարիսպներուն եւ մեր ժողովուրդին։ Ընտրեցէ՛ք ձեր գլխաւոր խորհրդականը՝ պաշարման ծանր ամիսները դիմագրաւելու համար»։
+        </p>
+      </div>
+    </div>
+
+    <div class="advisors-grid">
+      <!-- Advisor 1: Catholicos Paul I -->
+      <div class="advisor-card" onclick="selectAdvisor('paul')">
+        <div>
+          <div class="advisor-header">
+            <div class="portrait-ring" id="portrait-paul"></div>
+            <div>
+              <h3>Կաթողիկոս Պօղոս Ա.</h3>
+              <div class="advisor-role">Սիսի Հայրապետ</div>
+            </div>
+          </div>
+          <p class="advisor-bio">
+            Հայոց Կաթողիկոսը, որ Սիսի Մայր Տաճարէն կը քաջալերէ պահակազօրքն ու ժողովուրդը՝ միաւորելով հայ իշխաններն ու լատին ասպետները։
+          </p>
+        </div>
+        <div>
+          <div class="advisor-stats">
+            <div class="bonus-line">✦ Առաւելութիւն՝ Ամէն շրջան +3 Բարոյական եւ աւելի արդիւնաւէտ հանգանակութիւն (+22 Արծաթ)։</div>
+            <div class="malus-line">✦ Թերութիւն՝ Անարզաբայի դաշտային արշաւանքները 25%-ով աւելի քիչ աւար կը բերեն։</div>
+          </div>
+          <button class="select-advisor-btn">Նշանակել Կաթողիկոս Պօղոս Ա.-ը</button>
+        </div>
+      </div>
+
+      <!-- Advisor 2: Constable Liparit -->
+      <div class="advisor-card" onclick="selectAdvisor('liparit')">
+        <div>
+          <div class="advisor-header">
+            <div class="portrait-ring" id="portrait-liparit"></div>
+            <div>
+              <h3>Սպարապետ Լիպարիտ</h3>
+              <div class="advisor-role">Սիսի Բերդապահ Հրամանատար</div>
+            </div>
+          </div>
+          <p class="advisor-bio">
+            Կիլիկեան փորձառու զօրավար, որ գիշերային յանդուգն արշաւանքներ կը կազմակերպէ Մամլուքներու մատակարարման գիծերուն դէմ։
+          </p>
+        </div>
+        <div>
+          <div class="advisor-stats">
+            <div class="bonus-line">✦ Առաւելութիւն՝ Անարզաբայի արշաւանքները +40% աւելի Ցորեն եւ Արծաթ կը բերեն։</div>
+            <div class="malus-line">✦ Թերութիւն՝ Զօրքին ռոճիկը ամէն շրջան +1 Արծաթ աւելի կ՚արժէ։</div>
+          </div>
+          <button class="select-advisor-btn">Նշանակել Սպարապետ Լիպարիտը</button>
+        </div>
+      </div>
+
+      <!-- Advisor 3: Lady Mariam of Gaban -->
+      <div class="advisor-card" onclick="selectAdvisor('mariam')">
+        <div>
+          <div class="advisor-header">
+            <div class="portrait-ring" id="portrait-mariam"></div>
+            <div>
+              <h3>Իշխանուհի Մարիամ Կապանեցի</h3>
+              <div class="advisor-role">Տաւրոսի Լեռնանցքի Բերդատէր</div>
+            </div>
+          </div>
+          <p class="advisor-bio">
+            Հիւսիսային լեռներու Կապան ամրոցի տիրուհին, որ գիտէ Տաւրոսի բոլոր գաղտնի արահետներն ու ձիւնածածկ կիրճերը։
+          </p>
+        </div>
+        <div>
+          <div class="advisor-stats">
+            <div class="bonus-line">✦ Առաւելութիւն՝ Կապանի լեռնանցքը բաց կը մնայ նոյնիսկ Ձմեռուան սաստիկ ձիւնին տակ։</div>
+            <div class="malus-line">✦ Թերութիւն՝ Կիպրոսի ծովային դեսպանութիւնը կ՚արժէ +4 Արծաթ աւելի։</div>
+          </div>
+          <button class="select-advisor-btn">Նշանակել Իշխանուհի Մարիամը</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MAIN GAMEPLAY SCREEN -->
+  <main id="game-screen">
+    <!-- Resource & Turn Dashboard -->
+    <div class="status-grid">
+      <div class="stat-card">
+        <div class="stat-top">
+          <span>⏳ Պաշարման Շրջան</span>
+          <span id="season-short" style="color:var(--crimson);">Ամառ 1374</span>
+        </div>
+        <div class="stat-value" id="stat-turn">1 / 20</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="bar-turn" style="width: 5%; background: var(--crimson);"></div>
+        </div>
+      </div>
+
+      <div class="stat-card" id="card-grain">
+        <div class="stat-top">
+          <span>🌾 Ցորենի Պաշար</span>
+          <span class="danger-badge">ՎՏԱՆԳ</span>
+        </div>
+        <div class="stat-value" id="stat-grain">120</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="bar-grain" style="width: 80%; background: var(--gold);"></div>
+        </div>
+      </div>
+
+      <div class="stat-card" id="card-silver">
+        <div class="stat-top">
+          <span>🪙 Արքունի Արծաթ</span>
+          <span class="danger-badge">ՎՏԱՆԳ</span>
+        </div>
+        <div class="stat-value" id="stat-silver">90</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="bar-silver" style="width: 75%; background: var(--royal-blue);"></div>
+        </div>
+      </div>
+
+      <div class="stat-card" id="card-morale">
+        <div class="stat-top">
+          <span>🛡️ Պահակազօրքի Բարոյական</span>
+          <span class="danger-badge">ՎՏԱՆԳ</span>
+        </div>
+        <div class="stat-value" id="stat-morale">80%</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="bar-morale" style="width: 80%; background: var(--green);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <!-- Left Column: Interactive Cilicia Map -->
+      <div class="map-card">
+        <div class="map-header">
+          <h2>🗺️ Կիլիկիոյ Պաշարման Քարտէս (1374–1375)</h2>
+          <span class="season-pill" id="weather-status">☀️ Տաւրոսի Լեռնանցքները Բաց Են</span>
+        </div>
+
+        <svg id="cilicia-map" viewBox="0 0 540 350" role="img" aria-label="Կիլիկիոյ պատմական քարտէս՝ Սիս, Կապան, Անարզաբա, Ատանա եւ Այաս">
+          <defs>
+            <linearGradient id="seaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5d93b5" />
+              <stop offset="100%" stop-color="#2c5978" />
+            </linearGradient>
+            <linearGradient id="landGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#dfcca3" />
+              <stop offset="100%" stop-color="#efe2c4" />
+            </linearGradient>
+          </defs>
+
+          <!-- Land -->
+          <rect width="540" height="350" fill="url(#landGradient)" />
+
+          <!-- Mediterranean Sea -->
+          <path d="M 0,235 Q 110,245 180,275 Q 270,305 370,270 Q 455,245 540,295 L 540,350 L 0,350 Z" fill="url(#seaGradient)" stroke="#234963" stroke-width="2" />
+          <text x="155" y="325" fill="#e6f6ff" font-size="13" font-weight="bold">Միջերկրական Ծով (Մամլուքեան Շրջափակում)</text>
+
+          <!-- Mamluk Blockade Ships -->
+          <g transform="translate(325, 295)">
+            <path d="M-14,0 L14,0 L10,6 L-10,6 Z" fill="#241911" />
+            <line x1="0" y1="0" x2="0" y2="-13" stroke="#241911" stroke-width="1.5" />
+            <polygon points="0,-12 9,-6 0,-2" fill="#871c22" />
+          </g>
+          <g transform="translate(425, 282)">
+            <path d="M-12,0 L12,0 L8,5 L-8,5 Z" fill="#241911" />
+            <line x1="0" y1="0" x2="0" y2="-11" stroke="#241911" stroke-width="1.5" />
+            <polygon points="0,-10 8,-5 0,-2" fill="#871c22" />
+          </g>
+          <text x="330" y="314" fill="#ffe184" font-size="11" font-weight="bold">⛵ Մամլուքեան Նաւատորմ</text>
+
+          <!-- Taurus Mountains -->
+          <path d="M 0,0 L 540,0 L 540,105 Q 420,90 310,102 Q 195,88 95,112 L 0,95 Z" fill="#9c8970" opacity="0.75" />
+          <g fill="#786650" stroke="#473a2b" stroke-width="1.2">
+            <polygon points="30,85 65,25 100,85" />
+            <polygon points="95,90 135,20 175,90" />
+            <polygon points="185,82 225,18 265,82" />
+            <polygon points="275,88 315,22 355,88" />
+            <polygon points="365,85 405,20 445,85" />
+            <polygon points="440,92 480,28 520,92" />
+          </g>
+          <!-- Snow Caps -->
+          <g id="map-snow-caps" fill="#ffffff" opacity="0.35">
+            <polygon points="65,25 55,43 65,39 75,43" />
+            <polygon points="135,20 124,39 135,35 146,39" />
+            <polygon points="225,18 214,37 225,33 236,37" />
+            <polygon points="315,22 304,41 315,37 326,41" />
+            <polygon points="405,20 394,39 405,35 416,39" />
+          </g>
+          <text x="175" y="45" fill="#fff9eb" font-size="13.5" font-weight="bold" style="text-shadow:1px 1px 2px #000;">Տաւրոսի Լեռնաշղթայ</text>
+
+          <!-- Rivers: Saros (Seyhan) & Jahan (Ceyhan) -->
+          <path d="M 155,88 Q 145,165 162,250" stroke="#4d8eb5" stroke-width="4.5" fill="none" stroke-linecap="round" />
+          <text x="92" y="198" fill="#1b3a52" font-size="11.5" font-weight="bold">Սարոս Գետ</text>
+
+          <path d="M 340,92 Q 325,165 352,265" stroke="#4d8eb5" stroke-width="4.5" fill="none" stroke-linecap="round" />
+          <text x="355" y="192" fill="#1b3a52" font-size="11.5" font-weight="bold">Ջահան Գետ</text>
+
+          <!-- Supply & Raid Routes -->
+          <path id="route-gaban" class="supply-route" d="M 210,64 Q 240,92 272,122" stroke="#296348" stroke-width="3.5" stroke-dasharray="7,4" fill="none" />
+          <path id="route-anazarva" class="supply-route" d="M 272,122 Q 320,142 372,162" stroke="#b8252d" stroke-width="3.5" stroke-dasharray="7,4" fill="none" />
+          <path id="route-ayas" class="supply-route" d="M 272,122 Q 335,185 405,248" stroke="#1f3b5c" stroke-width="3.5" stroke-dasharray="7,4" fill="none" />
+
+          <!-- Landmark 1: Gaban -->
+          <g class="landmark-node" onclick="inspectLandmark('gaban')">
+            <circle class="marker-core" cx="210" cy="64" r="9.5" fill="#296348" stroke="#fff8eb" stroke-width="2" />
+            <rect x="142" y="54" width="56" height="19" rx="4" fill="#fbf4e4" stroke="#296348" stroke-width="1" />
+            <text x="170" y="67" text-anchor="middle" fill="#241911" font-size="11.5" font-weight="bold">Կապան</text>
+          </g>
+
+          <!-- Landmark 2: Sis (Capital) -->
+          <g class="landmark-node" onclick="inspectLandmark('sis')">
+            <circle cx="272" cy="122" r="16" fill="none" stroke="#871c22" stroke-width="1.8" opacity="0.6" />
+            <circle class="marker-core" cx="272" cy="122" r="11.5" fill="#871c22" stroke="#f7d979" stroke-width="2.5" />
+            <rect x="288" y="111" width="128" height="22" rx="5" fill="#871c22" stroke="#f7d979" stroke-width="1.2" />
+            <text x="352" y="126" text-anchor="middle" fill="#fff8eb" font-size="12" font-weight="bold">🏰 Սիս (Մայրաքաղաք)</text>
+          </g>
+
+          <!-- Landmark 3: Anazarva -->
+          <g class="landmark-node" onclick="inspectLandmark('anazarva')">
+            <circle class="marker-core" cx="372" cy="162" r="9.5" fill="#b8252d" stroke="#fff8eb" stroke-width="2" />
+            <rect x="386" y="152" width="84" height="19" rx="4" fill="#fbf4e4" stroke="#b8252d" stroke-width="1" />
+            <text x="428" y="165" text-anchor="middle" fill="#241911" font-size="11.5" font-weight="bold">Անարզաբա</text>
+          </g>
+
+          <!-- Landmark 4: Adana -->
+          <g class="landmark-node" onclick="inspectLandmark('adana')">
+            <circle class="marker-core" cx="155" cy="175" r="9.5" fill="#5c4736" stroke="#f7d979" stroke-width="2" />
+            <rect x="78" y="165" width="64" height="19" rx="4" fill="#3a2c22" />
+            <text x="110" y="178" text-anchor="middle" fill="#fff8eb" font-size="11.5" font-weight="bold">Ատանա</text>
+          </g>
+
+          <!-- Landmark 5: Ayas -->
+          <g class="landmark-node" onclick="inspectLandmark('ayas')">
+            <circle class="marker-core" cx="405" cy="248" r="9.5" fill="#1f3b5c" stroke="#fff8eb" stroke-width="2" />
+            <rect x="419" y="238" width="106" height="19" rx="4" fill="#fbf4e4" stroke="#1f3b5c" stroke-width="1" />
+            <text x="472" y="251" text-anchor="middle" fill="#1f3b5c" font-size="11.5" font-weight="bold">Այաս Նաւահանգիստ</text>
+          </g>
+        </svg>
+
+        <div class="inspector-box" id="landmark-inspector">
+          <strong>📍 Սիս (Մայրաքաղաք)՝</strong> Ժայռոտ բարձունքի վրայ կառուցուած թագաւորական միջնաբերդ։ Սեղմեցէ՛ք քարտէսի որեւէ վայրի վրայ՝ աշխարհագրական եւ պատմական տեղեկութիւններ տեսնելու համար։
+        </div>
+      </div>
+
+      <!-- Right Column: Council, Orders, Event Panel, Chronicle -->
+      <div class="right-column">
+        <div class="council-banner" id="active-council-banner"></div>
+
+        <!-- 4 Strategic Orders -->
+        <div class="orders-container" id="orders-panel">
+          <button class="order-card" onmouseenter="highlightRoute('route-gaban', true)" onmouseleave="highlightRoute('route-gaban', false)" onclick="issueOrder('gaban')">
+            <div class="order-title-row">
+              <span>1. Մաքսանենգ Կարաւան՝ Կապանի Լեռնանցքէն</span>
+              <span class="order-yield">+16 Ցորեն</span>
+            </div>
+            <div class="order-desc">
+              Լեռնական ուղեկիցները գաղտնի արահետներով ցորեն կը բերեն Կապանի բերդէն։ Ձմեռուան ձիւնին կը փակուի (բացառեալ Իշխանուհի Մարիամի հետ)։
+            </div>
+            <div class="order-cost">Ծախս՝ -8 Արծաթ</div>
+          </button>
+
+          <button class="order-card" onmouseenter="highlightRoute('route-anazarva', true)" onmouseleave="highlightRoute('route-anazarva', false)" onclick="issueOrder('raid')">
+            <div class="order-title-row">
+              <span>2. Գիշերային Արշաւանք՝ Անարզաբայի Դաշտին Մէջ</span>
+              <span class="order-yield" id="raid-yield-badge">+24 Ցորեն / +12 Արծաթ</span>
+            </div>
+            <div class="order-desc">
+              Յարձակիլ Մամլուքներու պահեստներուն վրայ Ջահան գետի մօտ։ Բարձր ռիսք՝ կրնայ կորուստներ պատճառել։
+            </div>
+            <div class="order-cost">Ծախս՝ -10% Բարոյական (դաշտային բախում)</div>
+          </button>
+
+          <button class="order-card" onmouseenter="highlightRoute('route-ayas', true)" onmouseleave="highlightRoute('route-ayas', false)" onclick="issueOrder('levy')">
+            <div class="order-title-row">
+              <span>3. Արտակարգ Հանգանակութիւն եւ Կիպրոսի Դեսպանութիւն</span>
+              <span class="order-yield" id="levy-yield-badge">+18 Արծաթ / +5% Բարոյական</span>
+            </div>
+            <div class="order-desc">
+              Արծաթ հաւաքել ազնուականներէն եւ գաղտնի սուրհանդակ ղրկել Այասի վրայով դէպի Կիպրոս՝ օգնութիւն խնդրելու։
+            </div>
+            <div class="order-cost" id="levy-cost-badge">Ծախս՝ -6 Ցորեն</div>
+          </button>
+
+          <button class="order-card" onclick="issueOrder('ration')">
+            <div class="order-title-row">
+              <span>4. Միջնաբերդի Խիստ Չափաբաժին եւ Պարիսպներու Ամրացում</span>
+              <span class="order-yield">Ցորենի Ծախսը Կիսուի</span>
+            </div>
+            <div class="order-desc">
+              Այս շրջանին ցորենի սպառումը կը կրճատուի կիսով չափ (3 փոխանակ 7-ի), իսկ պահակազօրքը կը նորոգէ պարիսպները։
+            </div>
+            <div class="order-cost">Ծախս՝ -8% Բարոյական</div>
+          </button>
+        </div>
+
+        <!-- 2-Choice Historical Siege Event Card -->
+        <div id="event-panel">
+          <span class="event-badge">📜 Պատմական Պաշարման Դէպք</span>
+          <h3 id="event-title"></h3>
+          <p id="event-desc"></p>
+          <div class="event-choices" id="event-choices"></div>
+        </div>
+
+        <!-- Chronicle Log -->
+        <div class="chronicle-box" id="chronicle-log">
+          <div class="chronicle-entry">
+            📖 <strong>Սիսի Տարեգրութիւն (Յուլիս 1374)՝</strong> Պաշարումը սկսաւ։ Պահպանեցէ՛ք բերդը 20 շրջան։
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3. VICTORY / DEFEAT END SCREEN -->
+  <section id="end-screen">
+    <h2 id="end-title"></h2>
+    <div class="end-card" id="end-summary"></div>
+    <button class="restart-btn" onclick="resetCampaign()">🔄 Նոր Արշաւ Սկսիլ</button>
+  </section>
+
+  <!-- COLLAPSIBLE HISTORICAL SOURCES DRAWER -->
+  <aside id="sources-drawer">
+    <strong>📚 Պատմական Աղբիւրներ եւ Ճարտարապետական Ուսումնասիրութիւն՝</strong>
+    <ul style="margin-left: 20px; margin-top: 6px;">
+      <li>
+        <strong>C.H.A.R.L.V. Archive (<a href="https://charlvarchive.org/Sites" target="_blank" rel="noopener noreferrer">charlvarchive.org/Sites</a>)՝</strong> Կիլիկիոյ հայկական բերդերու (Սիս, Կապան, Անարզաբա) տեղագրական եւ յատակագծային արխիւ։
+      </li>
+      <li>
+        <strong>Robert W. Edwards, <em>The Fortifications of Armenian Cilicia</em> (Dumbarton Oaks, 1987)՝</strong> Տաւրոսի լեռնանցքներու ռազմավարական նշանակութիւնը Սիսի պաշտպանութեան համար։
+      </li>
+      <li>
+        <strong>Պատմական Իրականութիւն (1375 Ապրիլ)՝</strong> Իրական պատմութեան մէջ պաշարուած Սիսը սովի եւ երկարատեւ պաշարման հետեւանքով ինկաւ Մամլուքներու ձեռքը <strong>1375 Ապրիլին</strong>, եւ Լեւոն Ե. Թագաւորը գերի տարուեցաւ Գահիրէ՝ վերջ դնելով Կիլիկիոյ Հայկական Թագաւորութեան։
+      </li>
+    </ul>
+  </aside>
+</div>
+
+<script>
+  // =========================================================================
+  // SVG PORTRAITS FOR KING LEVON V & THE 3 ADVISORS
+  // =========================================================================
+  const PORTRAITS = {
+    king: `
+      <svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect width="80" height="80" fill="#5e1318"/>
+        <circle cx="40" cy="40" r="35" fill="none" stroke="#f7d979" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <path d="M14,80 Q20,54 40,54 Q60,54 66,80 Z" fill="#1f3b5c" stroke="#f7d979" stroke-width="1.5"/>
+        <ellipse cx="40" cy="39" rx="12" ry="14" fill="#f0c79e" stroke="#7a5230" stroke-width="1.2"/>
+        <path d="M29,43 Q40,57 51,43 Q48,53 40,53 Q32,53 29,43 Z" fill="#472d18"/>
+        <circle cx="35" cy="36" r="1.5" fill="#241911"/>
+        <circle cx="45" cy="36" r="1.5" fill="#241911"/>
+        <path d="M26,27 L54,27 L51,17 L45,23 L40,14 L35,23 L29,17 Z" fill="#f7d979" stroke="#8a6508" stroke-width="1"/>
+      </svg>
+    `,
+    paul: `
+      <svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect width="80" height="80" fill="#1f3b5c"/>
+        <path d="M14,80 Q20,54 40,54 Q60,54 66,80 Z" fill="#231c30" stroke="#f7d979" stroke-width="1.4"/>
+        <path d="M33,54 L40,70 L47,54" fill="none" stroke="#f7d979" stroke-width="2"/>
+        <ellipse cx="40" cy="40" rx="11" ry="13" fill="#edd0b2"/>
+        <path d="M29,41 Q40,61 51,41 Q46,56 40,56 Q34,56 29,41 Z" fill="#e2e2e2"/>
+        <circle cx="36" cy="36" r="1.4" fill="#241911"/>
+        <circle cx="44" cy="36" r="1.4" fill="#241911"/>
+        <polygon points="28,29 52,29 40,11" fill="#231c30" stroke="#f7d979" stroke-width="1.3"/>
+        <path d="M40,17 L40,24 M36.5,20.5 L43.5,20.5" stroke="#f7d979" stroke-width="1.5"/>
+      </svg>
+    `,
+    liparit: `
+      <svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect width="80" height="80" fill="#470d11"/>
+        <path d="M14,80 Q20,54 40,54 Q60,54 66,80 Z" fill="#4a5568" stroke="#f7d979" stroke-width="1.4"/>
+        <ellipse cx="40" cy="40" rx="12" ry="13" fill="#e6be94"/>
+        <path d="M30,43 Q40,53 50,43 Q46,50 40,50 Q34,50 30,43 Z" fill="#2b1d14"/>
+        <circle cx="35" cy="36" r="1.5" fill="#241911"/>
+        <circle cx="45" cy="36" r="1.5" fill="#241911"/>
+        <path d="M27,31 Q28,15 40,13 Q52,15 53,31 Z" fill="#8d99ae" stroke="#2b2d42" stroke-width="1.4"/>
+      </svg>
+    `,
+    mariam: `
+      <svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect width="80" height="80" fill="#296348"/>
+        <path d="M15,80 Q20,54 40,54 Q60,54 65,80 Z" fill="#871c22" stroke="#f7d979" stroke-width="1.4"/>
+        <path d="M25,29 Q23,52 28,60 L52,60 Q57,52 55,29 Z" fill="#fbf4e4" stroke="#c9a03b" stroke-width="1.2"/>
+        <ellipse cx="40" cy="39" rx="11" ry="13" fill="#f3d4b8"/>
+        <circle cx="36" cy="37" r="1.4" fill="#241911"/>
+        <circle cx="44" cy="37" r="1.4" fill="#241911"/>
+        <path d="M37,44 Q40,46 43,44" stroke="#871c22" stroke-width="1.3" fill="none"/>
+        <rect x="28" y="22" width="24" height="5" rx="2" fill="#f7d979" stroke="#8a6508" stroke-width="1"/>
+      </svg>
+    `
+  };
+
+  // =========================================================================
+  // WEB AUDIO API: MEDIEVAL ARMENIAN MODAL MUSIC (HIJAZ) & SOUND EFFECTS
+  // =========================================================================
+  let audioCtx = null;
+  let musicOn = true;
+  let sfxOn = true;
+  let musicTimer = null;
+  let melodyStep = 0;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    if (audioCtx && musicOn && !musicTimer) {
+      startMusicLoop();
+    }
+  }
+
+  function startMusicLoop() {
+    // D Hijaz / Armenian Modal Scale (D3, Eb3, F#3, G3, A3, Bb3, C4, D4)
+    const hijaz = [146.83, 155.56, 185.0, 196.0, 220.0, 233.08, 261.63, 293.66];
+    const melody = [0, 2, 3, 4, 3, 2, 1, 0, 4, 5, 4, 3, 2, 3, 1, 0];
+
+    musicTimer = setInterval(() => {
+      if (!musicOn || !audioCtx || audioCtx.state !== "running") return;
+      const now = audioCtx.currentTime;
+      const freq = hijaz[melody[melodyStep % melody.length]];
+
+      // Plucked Oud / Lute voice
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1400, now);
+      filter.frequency.exponentialRampToValueAtTime(320, now + 0.65);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.68);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.7);
+
+      // Subtle low drone every 4 beats
+      if (melodyStep % 4 === 0) {
+        const drone = audioCtx.createOscillator();
+        const dGain = audioCtx.createGain();
+        drone.type = "sine";
+        drone.frequency.setValueAtTime(73.42, now); // D2
+        dGain.gain.setValueAtTime(0.035, now);
+        dGain.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
+        drone.connect(dGain);
+        dGain.connect(audioCtx.destination);
+        drone.start(now);
+        drone.stop(now + 2.25);
+      }
+
+      melodyStep++;
+    }, 580);
+  }
+
+  function playSfx(freq, duration = 0.25, type = "triangle", volume = 0.1) {
+    if (!sfxOn) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function toggleMusic() {
+    ensureAudio();
+    musicOn = !musicOn;
+    document.getElementById("btn-music").textContent = musicOn
+      ? "🎵 Երաժշտութիւն՝ Միացուած"
+      : "🔇 Երաժշտութիւն՝ Անջատուած";
+    playSfx(440, 0.12, "sine", 0.06);
+  }
+
+  function toggleSfx() {
+    ensureAudio();
+    sfxOn = !sfxOn;
+    document.getElementById("btn-sfx").textContent = sfxOn
+      ? "🔊 Ձայներ՝ Միացուած"
+      : "🔕 Ձայներ՝ Անջատուած";
+    if (sfxOn) playSfx(523.25, 0.12, "sine", 0.07);
+  }
+
+  function toggleSources() {
+    playSfx(392, 0.12, "sine", 0.06);
+    const drawer = document.getElementById("sources-drawer");
+    drawer.style.display = drawer.style.display === "block" ? "none" : "block";
+  }
+
+  function showBannerMessage(text) {
+    const banner = document.getElementById("toast-banner");
+    banner.textContent = text;
+    banner.style.display = "block";
+    clearTimeout(banner._timer);
+    banner._timer = setTimeout(() => {
+      banner.style.display = "none";
+    }, 4200);
+  }
+
+  // =========================================================================
+  // HISTORICAL DATA & WESTERN ARMENIAN CONTENT
+  // =========================================================================
+  const ADVISORS = {
+    paul: {
+      id: "paul",
+      name: "Կաթողիկոս Պօղոս Ա.",
+      role: "Սիսի Հայրապետ",
+      summary: "Ամէն շրջան +3 Բարոյական, աւելի արդիւնաւէտ հանգանակութիւն (+22 Արծաթ)։"
+    },
+    liparit: {
+      id: "liparit",
+      name: "Սպարապետ Լիպարիտ",
+      role: "Սիսի Բերդապահ Հրամանատար",
+      summary: "Անարզաբայի արշաւանքները +40% աւար, զօրքի ռոճիկը +1 Արծաթ/շրջան։"
+    },
+    mariam: {
+      id: "mariam",
+      name: "Իշխանուհի Մարիամ Կապանեցի",
+      role: "Տաւրոսի Լեռնանցքի Բերդատէր",
+      summary: "Կապանի լեռնանցքը միշտ բաց է նոյնիսկ Ձմեռը, Կիպրոսի դեսպանութիւնը +4 Արծաթ։"
+    }
+  };
+
+  const TURN_SCHEDULE = [
+    { turn: 1, season: "Ամառ 1374", label: "1 / 20 • Վաղ Յուլիս 1374", winter: false },
+    { turn: 2, season: "Ամառ 1374", label: "2 / 20 • Ուշ Յուլիս 1374", winter: false },
+    { turn: 3, season: "Ամառ 1374", label: "3 / 20 • Վաղ Օգոստոս 1374", winter: false },
+    { turn: 4, season: "Ամառ 1374", label: "4 / 20 • Ուշ Օգոստոս 1374", winter: false },
+    { turn: 5, season: "Աշուն 1374", label: "5 / 20 • Վաղ Սեպտեմբեր 1374", winter: false },
+    { turn: 6, season: "Աշուն 1374", label: "6 / 20 • Ուշ Սեպտեմբեր 1374", winter: false },
+    { turn: 7, season: "Աշուն 1374", label: "7 / 20 • Հոկտեմբեր 1374", winter: false },
+    { turn: 8, season: "Աշուն 1374", label: "8 / 20 • Նոյեմբեր 1374", winter: false },
+    { turn: 9, season: "Ձմեռ 1374", label: "9 / 20 • Վաղ Դեկտեմբեր 1374", winter: true },
+    { turn: 10, season: "Ձմեռ 1374", label: "10 / 20 • Ուշ Դեկտեմբեր 1374", winter: true },
+    { turn: 11, season: "Ձմեռ 1375", label: "11 / 20 • Վաղ Յունուար 1375", winter: true },
+    { turn: 12, season: "Ձմեռ 1375", label: "12 / 20 • Ուշ Յունուար 1375", winter: true },
+    { turn: 13, season: "Ձմեռ 1375", label: "13 / 20 • Վաղ Փետրուար 1375", winter: true },
+    { turn: 14, season: "Ձմեռ 1375", label: "14 / 20 • Ուշ Փետրուար 1375", winter: true },
+    { turn: 15, season: "Գարուն 1375", label: "15 / 20 • Վաղ Մարտ 1375", winter: false },
+    { turn: 16, season: "Գարուն 1375", label: "16 / 20 • Ուշ Մարտ 1375", winter: false },
+    { turn: 17, season: "Գարուն 1375", label: "17 / 20 • Ապրիլի Առաջին Շաբաթ 1375", winter: false },
+    { turn: 18, season: "Գարուն 1375", label: "18 / 20 • Ապրիլի Երկրորդ Շաբաթ 1375", winter: false },
+    { turn: 19, season: "Վերջին Պաշարում", label: "19 / 20 • Ապրիլի Երրորդ Շաբաթ 1375", winter: false },
+    { turn: 20, season: "Վերջին Դիմադրութիւն", label: "20 / 20 • Ուշ Ապրիլ 1375", winter: false }
+  ];
+
+  const LANDMARKS = {
+    sis: "<strong>🏰 Սիս (Մայրաքաղաք)՝</strong> Ժայռոտ լեռնագագաթի վրայ բազմած միջնաբերդ։ Ներսը կը գտնուին Արքունի պալատը եւ Կաթողիկոսարանը։ Մամլուքներու պաշարման տակ մատակարարումը կախեալ է Տաւրոսի լեռնանցքներէն։",
+    gaban: "<strong>⛰️ Կապանի Բերդ՝</strong> Տաւրոսի լեռներուն մէջ թաքնուած ամուր բերդ։ Անկէ սնունդ կը հասնի Սիս, սակայն ձմեռուան սաստիկ ձիւնը կը փակէ լեռնային կիրճերը։",
+    anazarva: "<strong>⚔️ Անարզաբա՝</strong> Կիլիկիոյ դաշտավայրի հին ժայռաբերդը Ջահան գետի մօտ։ Այժմ Մամլուքներու վերահսկողութեան տակ է եւ լի է անոնց պահեստներով։",
+    adana: "<strong>🌊 Ատանա (Սարոս Գետ)՝</strong> Արդէն ինկած է Մամլուքներու ձեռքը։ Անոնց հեծելազօրքը Ատանայէն կը վերահսկէ դաշտավայրի ճամբաները։",
+    ayas: "<strong>⚓ Այաս Նաւահանգիստ՝</strong> Երբեմնի ծաղկուն հայկական նաւահանգիստը շրջափակուած է Մամլուքեան նաւատորմով, սակայն գիշերը ջենովացի մաքսանենգներ ու դեսպաններ կրնան անցնիլ դէպի Կիպրոս։"
+  };
+
+  // 8 Varied Historical Siege Event Cards in Western Armenian
+  const EVENT_CARDS = [
+    {
+      title: "⛵ Ջենովացի Առեւտրականներ Այասի Ծոցին Մէջ",
+      text: "Գիշերուան մթութեան մէջ ջենովացի նաւավարներ կը հասնին Այասի ափ եւ կ՚առաջարկեն ցորենի պարկեր վաճառել բարձր գինով։",
+      choices: [
+        {
+          label: "Գնել ցորենը (-14 Արծաթ, +22 Ցորեն)",
+          apply: (s) => {
+            s.silver -= 14;
+            s.grain += 22;
+            return "Ջենովացիները գաղտնի կերպով ցորենը հասցուցին Սիսի դարպասներուն։";
+          }
+        },
+        {
+          label: "Մերժել եւ խնայել արքունի արծաթը (-3% Բարոյական)",
+          apply: (s) => {
+            s.morale -= 3;
+            return "Առեւտրականները հեռացան դէպի Կիպրոս։";
+          }
+        }
+      ]
+    },
+    {
+      title: "❄️ Տաւրոսի Լեռներու Ձիւնամրրիկ",
+      text: "Սաստիկ բուք եւ սառնամանիք կը պատեն Տաւրոսի կիրճերը։ Սիսի պարիսպներուն վրայ հերթապահող պահակազօրքը կը մրսի։",
+      choices: [
+        {
+          label: "Լրացուցիչ վառելափայտ եւ տաք կերակուր բաժնել (-10 Ցորեն, +6% Բարոյական)",
+          apply: (s) => {
+            s.grain -= 10;
+            s.morale += 6;
+            return "Զինուորները տաքցան եւ երգեցին Կիլիկիոյ երգերը պարիսպներուն վրայ։";
+          }
+        },
+        {
+          label: "Խնայել պաշարները խիստ ձմեռուան համար (-8% Բարոյական)",
+          apply: (s) => {
+            s.morale -= 8;
+            return "Ցուրտը ընկճեց պարիսպի պահակները։";
+          }
+        }
+      ]
+    },
+    {
+      title: "🔥 Մամլուքներու Պաշարողական Աշտարակներ",
+      text: "Աշըգ Թեմուրի զօրքերը փայտէ հսկայ աշտարակներ եւ բաբաններ կը մօտեցնեն Սիսի ստորին պարիսպներուն։",
+      choices: [
+        {
+          label: "Յունական կրակով եւ նետաձիգներով հակայարձակիլ (-10 Արծաթ, -4% Բարոյական)",
+          apply: (s) => {
+            s.silver -= 10;
+            s.morale -= 4;
+            return "Պաշարողական աշտարակները այրեցան՝ փրկելով ստորին դարպասը։";
+          }
+        },
+        {
+          label: "Նահանջել դէպի վերին ժայռաբերդ (-11% Բարոյական)",
+          apply: (s) => {
+            s.morale -= 11;
+            return "Ստորին թաղամասը լքուեցաւ, բայց միջնաբերդը կը մնայ անառիկ։";
+          }
+        }
+      ]
+    },
+    {
+      title: "🌊 Սարոս եւ Ջահան Գետերու Վարարում",
+      text: "Առատ անձրեւներու պատճառով Սարոս եւ Ջահան գետերը վարարած են՝ ողողելով Մամլուքներու ճամբարները դաշտավայրին մէջ։",
+      choices: [
+        {
+          label: "Օգտուիլ խառնաշփոթէն եւ լքուած պաշար հաւաքել (+15 Ցորեն, +4% Բարոյական)",
+          apply: (s) => {
+            s.grain += 15;
+            s.morale += 4;
+            return "Թշնամին նահանջեց բարձունքներ, իսկ հայ մարտիկները պաշար հաւաքեցին։";
+          }
+        },
+        {
+          label: "Ամրացնել միջնաբերդի պարիսպները (+7% Բարոյական)",
+          apply: (s) => {
+            s.morale += 7;
+            return "Պահակազօրքը հանգիստ շունչ քաշեց եւ ամրացուց դիրքերը։";
+          }
+        }
+      ]
+    },
+    {
+      title: "🕊️ Մամլուքներու Անձնատուր Ըլլալու Առաջարկը",
+      text: "Մամլուք սուրհանդակը սպիտակ դրօշով կը մօտենայ դարպասին՝ խոստանալով անվտանգ անցք եթէ Լեւոն Ե. Թագաւորը յանձնէ Սիսը։",
+      choices: [
+        {
+          label: "Մերժել եւ բարձրացնել Կիլիկիոյ դրօշը (+9% Բարոյական, -6 Արծաթ)",
+          apply: (s) => {
+            s.morale += 9;
+            s.silver -= 6;
+            return "«Սիսը չի՛ յանձնուիր»՝ գոչեց ժողովուրդը պարիսպներէն։";
+          }
+        },
+        {
+          label: "Ժամանակ շահիլ երկօրեայ բանակցութիւններով (+9 Ցորեն, -5% Բարոյական)",
+          apply: (s) => {
+            s.grain += 9;
+            s.morale -= 5;
+            return "Զինադադարի ընթացքին գաղտնի պաշար ներս բերուեցաւ լեռնային արահետով։";
+          }
+        }
+      ]
+    },
+    {
+      title: "🚶 Գաղթականներ Ատանայէն",
+      text: "Ատանայէն փախած հայ ընտանիքներ հասած են Սիսի դարպասներուն՝ ապաստան եւ հաց խնդրելով։",
+      choices: [
+        {
+          label: "Բանալ դարպասները եւ կերակրել զանոնք (-12 Ցորեն, +8% Բարոյական)",
+          apply: (s) => {
+            s.grain -= 12;
+            s.morale += 8;
+            return "Նորեկները երախտագիտութեամբ միացան պարիսպներու պաշտպանութեան։";
+          }
+        },
+        {
+          label: "Միայն ջուր տալ դարպասէն դուրս (-7% Բարոյական)",
+          apply: (s) => {
+            s.morale -= 7;
+            return "Ծանր որոշում՝ միջնաբերդի սահմանափակ ցորենը պահելու համար։";
+          }
+        }
+      ]
+    },
+    {
+      title: "👑 Լարուածութիւն Հայ Իշխաններու եւ Լատին Ասպետներու Միջեւ",
+      text: "Արքունիքին մէջ վէճ կը ծագի հայ բերդատէրերու եւ Կիպրոսէն եկած լատին ասպետներու միջեւ՝ պաշարներու բաշխման շուրջ։",
+      choices: [
+        {
+          label: "Հաշտեցնել կողմերը արքունի պարգեւներով (-9 Արծաթ, +6% Բարոյական)",
+          apply: (s) => {
+            s.silver -= 9;
+            s.morale += 6;
+            return "Լեւոն Ե. Թագաւորը վերականգնեց միաբանութիւնը միջնաբերդին մէջ։";
+          }
+        },
+        {
+          label: "Խիստ հրամանով լռեցնել վէճը (-6% Բարոյական)",
+          apply: (s) => {
+            s.morale -= 6;
+            return "Դժգոհութիւնը մնաց թաքուն, բայց գանձարանը խնայուեցաւ։";
+          }
+        }
+      ]
+    },
+    {
+      title: "✉️ Կիպրոսի Գաղտնի Սուրհանդակը",
+      text: "Կիպրոսէն ժամանած քաջ սուրհանդակ մը գիշերով մագլցած է Սիսի ժայռերը՝ բերելով յուսադրող նամակ եւ քանի մը քսակ ոսկի։",
+      choices: [
+        {
+          label: "Հրապարակաւ կարդալ նամակը ժողովուրդին (+10 Արծաթ, +6% Բարոյական)",
+          apply: (s) => {
+            s.silver += 10;
+            s.morale += 6;
+            return "Արտաքին աշխարհէն եկած լուրը բարձրացուց պաշտպաններու ոգին։";
+          }
+        },
+        {
+          label: "Գաղտնի պահել եւ արծաթը յատկացնել զինագործներուն (+14 Արծաթ)",
+          apply: (s) => {
+            s.silver += 14;
+            return "Նետերն ու վահանները վերանորոգուեցան արհեստանոցներուն մէջ։";
+          }
+        }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // GAME STATE & CORE LOGIC
+  // =========================================================================
+  let gameState = {
+    turn: 1,
+    maxTurns: 20,
+    grain: 120,
+    silver: 90,
+    morale: 80,
+    advisor: "paul",
+    awaitingEvent: false,
+    gameOver: false
+  };
+
+  function initPortraits() {
+    document.getElementById("king-portrait-box").innerHTML = PORTRAITS.king;
+    document.getElementById("portrait-paul").innerHTML = PORTRAITS.paul;
+    document.getElementById("portrait-liparit").innerHTML = PORTRAITS.liparit;
+    document.getElementById("portrait-mariam").innerHTML = PORTRAITS.mariam;
+  }
+
+  function selectAdvisor(advisorKey) {
+    ensureAudio();
+    playSfx(392, 0.3, "triangle", 0.12);
+
+    gameState = {
+      turn: 1,
+      maxTurns: 20,
+      grain: 120,
+      silver: 90,
+      morale: 80,
+      advisor: advisorKey,
+      awaitingEvent: false,
+      gameOver: false
+    };
+
+    const adv = ADVISORS[advisorKey];
+    document.getElementById("setup-screen").style.display = "none";
+    document.getElementById("end-screen").style.display = "none";
+    document.getElementById("game-screen").style.display = "block";
+    document.getElementById("event-panel").style.display = "none";
+    setOrdersDisabled(false);
+
+    document.getElementById("active-council-banner").innerHTML = `
+      <div class="mini-avatar">${PORTRAITS[advisorKey]}</div>
+      <div>
+        <strong>👑 Լեւոն Ե.</strong> եւ <strong>${adv.name}</strong> (${adv.role})<br/>
+        <span style="font-size:0.82rem; color:var(--ink-muted);">${adv.summary}</span>
+      </div>
+    `;
+
+    // Update dynamic order labels for advisor traits
+    const raidMult = advisorKey === "liparit" ? 1.4 : advisorKey === "paul" ? 0.75 : 1.0;
+    document.getElementById("raid-yield-badge").textContent =
+      `+${Math.round(24 * raidMult)} Ցորեն / +${Math.round(12 * raidMult)} Արծաթ`;
+
+    const levySilver = advisorKey === "paul" ? 22 : 18;
+    const levyExtraCost = advisorKey === "mariam" ? " եւ -4 Արծաթ" : "";
+    document.getElementById("levy-yield-badge").textContent = `+${levySilver} Արծաթ / +5% Բարոյական`;
+    document.getElementById("levy-cost-badge").textContent = `Ծախս՝ -6 Ցորեն${levyExtraCost}`;
+
+    const log = document.getElementById("chronicle-log");
+    log.innerHTML = `
+      <div class="chronicle-entry">
+        📖 <strong>Սիսի Տարեգրութիւն (Յուլիս 1374)՝</strong> Լեւոն Ե. Թագաւորը նշանակեց <strong>${adv.name}</strong>-ը։ Պահպանեցէ՛ք Սիսը 20 շրջան։
+      </div>
+    `;
+
+    updateUI();
+  }
+
+  function resetCampaign() {
+    playSfx(330, 0.2, "triangle", 0.08);
+    document.getElementById("end-screen").style.display = "none";
+    document.getElementById("game-screen").style.display = "none";
+    document.getElementById("setup-screen").style.display = "block";
+  }
+
+  function isWinterTurn() {
+    const current = TURN_SCHEDULE[Math.min(gameState.turn - 1, TURN_SCHEDULE.length - 1)];
+    return current.winter;
+  }
+
+  function highlightRoute(routeId, active) {
+    const el = document.getElementById(routeId);
+    if (!el) return;
+    if (active) {
+      el.classList.add("highlighted");
+    } else {
+      el.classList.remove("highlighted");
+    }
+  }
+
+  function inspectLandmark(key) {
+    playSfx(523.25, 0.14, "sine", 0.06);
+    if (LANDMARKS[key]) {
+      document.getElementById("landmark-inspector").innerHTML = LANDMARKS[key];
+    }
+  }
+
+  function appendChronicle(htmlText) {
+    const log = document.getElementById("chronicle-log");
+    const entry = document.createElement("div");
+    entry.className = "chronicle-entry";
+    entry.innerHTML = `📖 <strong>Շրջան ${gameState.turn}՝</strong> ${htmlText}`;
+    log.prepend(entry);
+  }
+
+  function setOrdersDisabled(disabled) {
+    document.querySelectorAll(".order-card").forEach((btn) => {
+      btn.disabled = disabled;
+    });
+  }
+
+  function issueOrder(orderType) {
+    if (gameState.awaitingEvent || gameState.gameOver) return;
+    ensureAudio();
+
+    let grainUpkeep = 7;
+    let silverUpkeep = gameState.advisor === "liparit" ? 3 : 2;
+    let moraleDelta = gameState.advisor === "paul" ? 3 : 0;
+    let summary = "";
+
+    if (orderType === "gaban") {
+      if (isWinterTurn() && gameState.advisor !== "mariam") {
+        playSfx(155.56, 0.28, "sawtooth", 0.08);
+        showBannerMessage("❄️ Ձմեռուան ձիւնը փակած է Կապանի լեռնանցքը։ Միայն Իշխանուհի Մարիամ Կապանեցին կրնայ անցնիլ ձմեռը։");
+        return;
+      }
+      if (gameState.silver < 8) {
+        playSfx(155.56, 0.25, "sawtooth", 0.08);
+        showBannerMessage("🪙 Բաւարար արծաթ չկայ Կապանի կարաւանը վարձելու համար։");
+        return;
+      }
+      playSfx(392, 0.24, "triangle", 0.1);
+      gameState.silver -= 8;
+      gameState.grain += 16;
+      summary = "Կապանի լեռնանցքէն մաքսանենգ կարաւանը ապահով հասաւ (+16 Ցորեն, -8 Արծաթ)։";
+    } else if (orderType === "raid") {
+      playSfx(220, 0.28, "sawtooth", 0.09);
+      const mult = gameState.advisor === "liparit" ? 1.4 : gameState.advisor === "paul" ? 0.75 : 1.0;
+      const gGain = Math.round(24 * mult);
+      const sGain = Math.round(12 * mult);
+      gameState.grain += gGain;
+      gameState.silver += sGain;
+      moraleDelta -= 10;
+      summary = `Անարզաբայի գիշերային արշաւանքը աւար բերաւ (+${gGain} Ցորեն, +${sGain} Արծաթ, -10% Բարոյական)։`;
+    } else if (orderType === "levy") {
+      playSfx(493.88, 0.24, "sine", 0.09);
+      const sBonus = gameState.advisor === "paul" ? 22 : 18;
+      const extraCost = gameState.advisor === "mariam" ? 4 : 0;
+      gameState.silver += sBonus - extraCost;
+      gameState.grain -= 6;
+      moraleDelta += 5;
+      summary = `Հանգանակութիւն եւ Կիպրոսի դեսպանութիւն (+${sBonus - extraCost} Արծաթ, +5% Բարոյական, -6 Ցորեն)։`;
+    } else if (orderType === "ration") {
+      playSfx(293.66, 0.24, "triangle", 0.09);
+      grainUpkeep = 3; // Halves seasonal grain consumption
+      moraleDelta -= 8;
+      summary = "Միջնաբերդը անցաւ խիստ չափաբաժինի (Ցորենի սպառումը կիսուեցաւ՝ -3 Ցորեն, -8% Բարոյական)։";
+    }
+
+    gameState.grain -= grainUpkeep;
+    gameState.silver -= silverUpkeep;
+    gameState.morale = Math.min(100, gameState.morale + moraleDelta);
+
+    appendChronicle(summary);
+    updateUI();
+
+    if (checkDefeat()) return;
+
+    openSiegeEvent();
+  }
+
+  function openSiegeEvent() {
+    gameState.awaitingEvent = true;
+    setOrdersDisabled(true);
+
+    const card = EVENT_CARDS[Math.floor(Math.random() * EVENT_CARDS.length)];
+    document.getElementById("event-title").textContent = card.title;
+    document.getElementById("event-desc").textContent = card.text;
+
+    const choicesBox = document.getElementById("event-choices");
+    choicesBox.innerHTML = "";
+
+    card.choices.forEach((choice) => {
+      const btn = document.createElement("button");
+      btn.className = "event-choice-btn";
+      btn.textContent = choice.label;
+      btn.onclick = () => {
+        playSfx(392, 0.2, "triangle", 0.09);
+        const outcome = choice.apply(gameState);
+        gameState.morale = Math.min(100, gameState.morale);
+        appendChronicle(`<em>Դէպք՝</em> ${outcome}`);
+
+        document.getElementById("event-panel").style.display = "none";
+        gameState.awaitingEvent = false;
+        setOrdersDisabled(false);
+
+        if (!checkDefeat()) {
+          gameState.turn += 1;
+          if (gameState.turn > gameState.maxTurns) {
+            finishCampaign(true);
+          } else {
+            updateUI();
+          }
+        }
+      };
+      choicesBox.appendChild(btn);
+    });
+
+    document.getElementById("event-panel").style.display = "block";
+  }
+
+  function updateUI() {
+    const info = TURN_SCHEDULE[Math.min(gameState.turn - 1, TURN_SCHEDULE.length - 1)];
+
+    document.getElementById("season-short").textContent = info.season;
+    document.getElementById("stat-turn").textContent = info.label;
+    document.getElementById("bar-turn").style.width = `${(gameState.turn / gameState.maxTurns) * 100}%`;
+
+    const displayGrain = Math.max(0, gameState.grain);
+    const displaySilver = Math.max(0, gameState.silver);
+    const displayMorale = Math.max(0, gameState.morale);
+
+    document.getElementById("stat-grain").textContent = displayGrain;
+    document.getElementById("stat-silver").textContent = displaySilver;
+    document.getElementById("stat-morale").textContent = `${displayMorale}%`;
+
+    document.getElementById("bar-grain").style.width = `${Math.min(100, (displayGrain / 150) * 100)}%`;
+    document.getElementById("bar-silver").style.width = `${Math.min(100, (displaySilver / 120) * 100)}%`;
+    document.getElementById("bar-morale").style.width = `${Math.min(100, displayMorale)}%`;
+
+    document.getElementById("card-grain").classList.toggle("danger", displayGrain <= 22);
+    document.getElementById("card-silver").classList.toggle("danger", displaySilver <= 16);
+    document.getElementById("card-morale").classList.toggle("danger", displayMorale <= 22);
+
+    // Seasonal winter visuals on map
+    const weatherBadge = document.getElementById("weather-status");
+    const snowCaps = document.getElementById("map-snow-caps");
+    if (info.winter) {
+      snowCaps.setAttribute("opacity", "0.95");
+      weatherBadge.textContent =
+        gameState.advisor === "mariam"
+          ? "❄️ Ձմեռ • Իշխանուհի Մարիամը Բաց Կը Պահէ Կապանը"
+          : "❄️ Ձմեռ • Կապանի Լեռնանցքը Փակուած Է Ձիւնով";
+    } else {
+      snowCaps.setAttribute("opacity", "0.35");
+      weatherBadge.textContent = "☀️ Տաւրոսի Լեռնանցքները Բաց Են";
+    }
+  }
+
+  function checkDefeat() {
+    if (gameState.grain <= 0) {
+      finishCampaign(
+        false,
+        "Սիսի ամբարները ամբողջութեամբ դատարկուեցան։ Սովի մատնուած պաշտպանները ստիպուած բացին դարպասները Մամլուքներուն առջեւ։"
+      );
+      return true;
+    }
+    if (gameState.silver <= 0) {
+      finishCampaign(
+        false,
+        "Արքունի գանձարանը սպառեցաւ։ Առանց ռոճիկի մնացած վարձկանները լքեցին պարիսպները։"
+      );
+      return true;
+    }
+    if (gameState.morale <= 0) {
+      finishCampaign(
+        false,
+        "Յուսահատութիւնը համակեց բերդը։ Պահակազօրքը վայր դրաւ զէնքերը եւ Սիսը յանձնուեցաւ։"
+      );
+      return true;
+    }
+    return false;
+  }
+
+  function finishCampaign(victory, reason = "") {
+    gameState.gameOver = true;
+    updateUI();
+
+    document.getElementById("game-screen").style.display = "none";
+    document.getElementById("end-screen").style.display = "block";
+
+    const titleEl = document.getElementById("end-title");
+    const summaryEl = document.getElementById("end-summary");
+    const advName = ADVISORS[gameState.advisor].name;
+
+    if (victory) {
+      playSfx(523.25, 0.55, "triangle", 0.14);
+      titleEl.style.color = "var(--green)";
+      titleEl.textContent = "🏆 Յաղթանակ՝ Սիսը Դիմացաւ Պաշարման";
+      summaryEl.innerHTML = `
+        <p><strong>Շնորհաւորութիւն, Ձերդ Արքայութիւն։</strong> Լեւոն Ե. Լուսինեան Թագաւորի եւ <strong>${advName}</strong>-ի իմաստուն ղեկավարութեամբ Սիսը դիմացաւ պաշարման ամբողջ 20 շրջաններուն (Յուլիս 1374 – Ապրիլ 1375)։ Մամլուքներու բանակը ստիպուած նահանջեց Կիլիկիոյ դաշտէն։</p>
+        <p style="margin-top:10px;"><strong>Վերջնական Պաշարներ՝</strong> 🌾 ${Math.max(0, gameState.grain)} Ցորեն • 🪙 ${Math.max(0, gameState.silver)} Արծաթ • 🛡️ ${Math.max(0, gameState.morale)}% Բարոյական</p>
+        <div class="history-callout">
+          <strong>📜 Ի՞նչ Պատահեցաւ Իրական Պատմութեան Մէջ (1375 Ապրիլ)՝</strong><br/>
+          Թէեւ դուք փոխեցիք պատմութեան ընթացքը, իրականութեան մէջ պաշարուած Սիսը սովի, վէրքերու եւ ներքին պառակտումներու պատճառով ինկաւ <strong>1375 Ապրիլին</strong>։ Լեւոն Ե. Թագաւորը գերի տարուեցաւ Գահիրէ, եւ Կիլիկիոյ Հայկական Թագաւորութիւնը դադրեցաւ գոյութիւն ունենալէ որպէս անկախ պետութիւն։
+        </div>
+      `;
+    } else {
+      playSfx(146.83, 0.65, "sawtooth", 0.12);
+      titleEl.style.color = "var(--crimson)";
+      titleEl.textContent = "🕯️ Պարտութիւն՝ Սիսի Դարպասները Ինկան";
+      summaryEl.innerHTML = `
+        <p><strong>Շրջան ${gameState.turn} / 20՝</strong> ${reason}</p>
+        <div class="history-callout">
+          <strong>📜 Պատմական Իրականութիւն (1375 Ապրիլ)՝</strong><br/>
+          Ինչպէս եւ իրական պատմութեան մէջ <strong>1375 Ապրիլին</strong>, անհաւասար ուժերու, շրջափակման եւ պաշարներու սպառման հետեւանքով Սիսը ինկաւ Մամլուքներու ձեռքը, իսկ Լեւոն Ե. Թագաւորը գերի տարուեցաւ Գահիրէ։
+        </div>
+      `;
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", initPortraits);
+</script>
+</body>
+</html>
